@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중학 수학 총정리 3시간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 방향: 모눈종이 위에 쓴 수업 노트. 파란 펜(개념), 빨간 펜(주의), 형광펜(공식). 레이아웃은 교시 탭 + 단원 카드(글 왼쪽, 도형 오른쪽). */
+:root {
+  --paper: #f5f9fc;
+  --card: #ffffff;
+  --grid: #dce9f4;
+  --ink: #12233d;
+  --muted: #5a6b82;
+  --line: #c9d8e6;
+  --blue: #1f5fbf;
+  --red: #d23b2a;
+  --green: #17855a;
+  --hl: #ffe45c;
+  --hl-ink: #3a2f00;
+  --g1: var(--blue);
+  --g2: var(--green);
+  --g3: var(--red);
+  --disp: 'Gowun Batang', 'Noto Serif KR', serif;
+  --body: 'IBM Plex Sans KR', 'Noto Sans KR', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1a2d; --card: #132340; --grid: #172a47; --ink: #e8eefb; --muted: #9fb2cf; --line: #29406a;
+    --blue: #7db0ff; --red: #ff7d69; --green: #4fd1a0; --hl: #e9c93b; --hl-ink: #1d1700;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d1a2d; --card: #132340; --grid: #172a47; --ink: #e8eefb; --muted: #9fb2cf; --line: #29406a;
+  --blue: #7db0ff; --red: #ff7d69; --green: #4fd1a0; --hl: #e9c93b; --hl-ink: #1d1700;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 132px; }
+body {
+  margin: 0; background-color: var(--paper); color: var(--ink);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  font-family: var(--body); font-size: 16px; line-height: 1.7; font-weight: 400;
+}
+body.big { font-size: 20px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+/* 머리말 */
+.top { padding: 34px 0 18px; }
+.kicker { font-size: .82rem; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin: 0 0 6px; }
+h1 { font-family: var(--disp); font-weight: 700; font-size: clamp(2rem, 5.4vw, 3.4rem); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h1 .u { background: linear-gradient(transparent 62%, var(--hl) 62% 92%, transparent 92%); padding: 0 .1em; color: var(--ink); }
+.lede { max-width: 62ch; color: var(--muted); margin: 12px 0 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.tbtn { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 14px; font-size: .88rem; font-weight: 500; }
+.tbtn:hover { border-color: var(--blue); }
+.tbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.hint { font-size: .82rem; color: var(--muted); }
+
+/* 탭 */
+.bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1.5px solid var(--line); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 0 8px; }
+.tab { text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; border-top: 5px solid var(--c); display: flex; flex-direction: column; line-height: 1.3; }
+.tab b { font-family: var(--disp); font-size: 1.15rem; }
+.tab span { font-size: .8rem; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--c); border-color: var(--c); }
+.tab[aria-selected="true"] b, .tab[aria-selected="true"] span { color: #fff; }
+.tab:nth-child(1) { --c: var(--g1); } .tab:nth-child(2) { --c: var(--g2); } .tab:nth-child(3) { --c: var(--g3); }
+:root[data-theme="dark"] .tab[aria-selected="true"] b, :root[data-theme="dark"] .tab[aria-selected="true"] span { color: #08111f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab[aria-selected="true"] b, :root:not([data-theme="light"]) .tab[aria-selected="true"] span { color: #08111f; } }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: thin; }
+.chip { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 2px 11px; font-size: .84rem; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.chip:hover { border-color: var(--c); }
+.chip i { font-style: normal; font-weight: 600; color: var(--c); margin-right: 5px; }
+.chip.done { text-decoration: line-through; opacity: .55; }
+
+/* 교시 머리 */
+.sess { padding: 26px 0 8px; }
+.shead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.shead h2 { font-family: var(--disp); font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 0; line-height: 1.2; }
+.shead h2 em { font-style: normal; color: var(--c); }
+.shead p { margin: 0; color: var(--muted); }
+.timebar { display: flex; gap: 3px; margin: 16px 0 6px; height: 44px; }
+.seg { min-width: 0; background: color-mix(in srgb, var(--c) 18%, var(--card)); border: 1.5px solid var(--c); border-radius: 6px; font-size: .72rem; line-height: 1.2; padding: 4px 5px; overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; }
+.seg:hover { background: color-mix(in srgb, var(--c) 34%, var(--card)); }
+.seg b { font-weight: 600; white-space: nowrap; }
+.seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.seg.segq { background: var(--hl); border-color: var(--hl); color: var(--hl-ink); } .seg.segq span { color: var(--hl-ink); }
+.tlegend { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
+.sess[data-s="1"] { --c: var(--g1); } .sess[data-s="2"] { --c: var(--g2); } .sess[data-s="3"] { --c: var(--g3); }
+.bar[data-s="1"] { --c: var(--g1); } .bar[data-s="2"] { --c: var(--g2); } .bar[data-s="3"] { --c: var(--g3); }
+
+/* 단원 카드 */
+.unit { background: var(--card); border: 1.5px solid var(--line); border-left: 8px solid var(--c); border-radius: 14px; margin: 20px 0; padding: 18px 22px 20px; box-shadow: 0 1px 0 var(--line); }
+.unit.isdone { opacity: .7; }
+.uhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.no { font-family: var(--disp); font-weight: 700; color: #fff; background: var(--c); border-radius: 8px; padding: 0 10px; font-size: 1.05rem; line-height: 1.8; }
+:root[data-theme="dark"] .no { color: #08111f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .no { color: #08111f; } }
+.unit h3 { font-family: var(--disp); font-size: 1.55rem; margin: 0; line-height: 1.3; flex: 1 1 auto; }
+.min { font-size: .84rem; font-weight: 600; border: 1.5px solid var(--c); color: var(--c); border-radius: 999px; padding: 0 10px; }
+.done { font-size: .84rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.done input { width: 17px; height: 17px; accent-color: var(--c); }
+.ubody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 28px; }
+.ubody.hasfig { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .ubody.hasfig { grid-template-columns: minmax(0, 1fr); } .tab span { display: none; } .unit { padding: 14px 14px 16px; } }
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.items li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.tag { font-size: .72rem; font-weight: 600; text-align: center; border-radius: 6px; padding: 1px 0; line-height: 1.5; border: 1.5px solid; }
+.t-d .tag { color: var(--blue); border-color: var(--blue); }
+.t-p .tag { color: var(--green); border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
+.t-f .tag { background: var(--hl); color: var(--hl-ink); border-color: var(--hl); }
+.t-w .tag { color: #fff; background: var(--red); border-color: var(--red); }
+:root[data-theme="dark"] .t-w .tag { color: #1a0804; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-w .tag { color: #1a0804; } }
+.t-n .tag { color: var(--muted); border-color: var(--line); border-style: dashed; }
+.t-e .tag { color: var(--muted); border-color: var(--muted); }
+.t-f .tx { font-weight: 500; background: linear-gradient(transparent 55%, color-mix(in srgb, var(--hl) 55%, transparent) 55%); }
+.t-w .tx { color: color-mix(in srgb, var(--red) 80%, var(--ink)); }
+.items ul { margin: 4px 0 0; padding-left: 1.1em; }
+.items ul li { display: list-item; list-style: disc; grid-template-columns: none; }
+.tx strong { font-weight: 600; color: var(--c); }
+mark { background: var(--hl); color: var(--hl-ink); padding: 0 .2em; border-radius: 3px; }
+sup, sub { font-size: .72em; line-height: 0; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 2px; font-size: .92em; }
+.fr i { font-style: normal; border-bottom: 1.3px solid currentColor; padding: 0 3px; }
+.fr b { font-weight: inherit; padding: 0 3px; }
+.tbl { overflow-x: auto; margin: 2px 0; }
+table { border-collapse: collapse; font-size: .92rem; min-width: 100%; }
+th, td { border: 1.5px solid var(--line); padding: 4px 10px; text-align: center; white-space: nowrap; }
+th { background: color-mix(in srgb, var(--c) 14%, var(--card)); font-weight: 600; }
+
+/* 도형 */
+.figs { display: flex; flex-direction: column; gap: 14px; align-content: start; }
+figure { margin: 0; border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px 8px 10px; background: color-mix(in srgb, var(--paper) 55%, var(--card)); color: var(--ink); }
+figure svg { width: 100%; height: auto; display: block; max-width: 460px; margin: 0 auto; }
+figcaption { font-size: .84rem; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+.widget { grid-column: 1 / -1; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--paper) 55%, var(--card)); }
+.widget h4 { margin: 0 0 8px; font-family: var(--disp); font-size: 1.1rem; }
+/* SVG 요소 */
+svg .k { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+svg .thin { stroke-width: 1; opacity: .6; } svg .thin2 { stroke-width: 1.2; }
+svg .b { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+svg .r { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+svg .g { fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+svg .b2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; } svg .r2 { stroke: var(--red); stroke-width: 5; stroke-linecap: round; }
+svg .d { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .7; }
+svg .gr { stroke: var(--line); stroke-width: 1; opacity: .8; }
+svg .fb { fill: color-mix(in srgb, var(--blue) 18%, transparent); stroke: var(--blue); stroke-width: 1.6; }
+svg .fr { fill: color-mix(in srgb, var(--red) 18%, transparent); stroke: var(--red); stroke-width: 1.6; display: inline; margin: 0; }
+svg .fg { fill: color-mix(in srgb, var(--green) 20%, transparent); stroke: var(--green); stroke-width: 1.6; }
+svg .fh { fill: color-mix(in srgb, var(--hl) 60%, transparent); stroke: currentColor; stroke-width: 1.4; }
+svg .nd { fill: var(--card); stroke: currentColor; stroke-width: 1.5; } svg .nd2 { fill: var(--card); stroke: currentColor; stroke-width: 1.3; }
+svg .dot { fill: currentColor; } svg .dotb { fill: var(--blue); } svg .dotr { fill: var(--red); } svg .dotg { fill: var(--green); }
+svg .dot0 { fill: var(--card); stroke: var(--red); stroke-width: 2; }
+svg text { font-family: var(--body); font-size: 12.5px; fill: currentColor; }
+svg .t { font-weight: 600; font-size: 13px; } svg .tl { font-size: 16px; font-weight: 600; } svg .tm { font-size: 12.5px; fill: var(--muted); }
+svg .tb { fill: var(--blue); font-weight: 600; } svg .tr { fill: var(--red); font-weight: 600; } svg .tg { fill: var(--green); font-weight: 600; }
+svg .tl.tb { fill: var(--blue); } svg .tl.tr { fill: var(--red); }
+
+/* 확인 문제 */
+.quiz { margin: 28px 0 8px; background: var(--card); border: 1.5px solid var(--line); border-left: 8px solid var(--hl); border-radius: 14px; padding: 18px 22px; }
+.quiz h3 { font-family: var(--disp); font-size: 1.5rem; margin: 0 0 4px; }
+.qlist { list-style: none; counter-reset: q; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.qlist li { counter-increment: q; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.qlist li::before { content: counter(q); font-family: var(--disp); font-weight: 700; background: var(--hl); color: var(--hl-ink); border-radius: 50%; width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: .9rem; }
+details summary { cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--blue); margin-top: 3px; width: fit-content; }
+details .ans { margin-top: 6px; padding: 8px 12px; border-left: 4px solid var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); border-radius: 0 8px 8px 0; font-size: .95rem; }
+.ans b { color: var(--green); }
+
+/* 위젯 */
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 6px 0 10px; }
+.ctl label { font-size: .9rem; display: inline-flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 140px; accent-color: var(--blue); }
+.ctl output { min-width: 2.4em; text-align: right; font-weight: 600; }
+.wgrid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+@media (max-width: 760px) { .wgrid { grid-template-columns: 1fr; } }
+.readout { display: flex; flex-direction: column; gap: 6px; font-size: .96rem; font-variant-numeric: tabular-nums; }
+.readout .big { font-family: var(--disp); font-size: 1.5rem; font-weight: 700; }
+.dice { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.dice th, .dice td { border: none; padding: 0; width: 36px; height: 34px; border-radius: 6px; text-align: center; }
+.dice th { background: transparent; color: var(--muted); font-size: .8rem; }
+.dice td { background: color-mix(in srgb, var(--paper) 50%, var(--card)); border: 1.5px solid var(--line); font-size: .86rem; }
+.dice td.on { background: var(--hl); color: var(--hl-ink); border-color: var(--hl); font-weight: 700; }
+.sums { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.sums button { border: 1.5px solid var(--line); background: var(--card); border-radius: 8px; width: 38px; height: 34px; font-weight: 600; }
+.sums button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+
+/* 학년 구역 */
+.gsec { padding: 30px 0 0; }
+.gsec[data-s="1"] { --c: var(--g1); } .gsec[data-s="2"] { --c: var(--g2); } .gsec[data-s="3"] { --c: var(--g3); }
+.ghead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; border-bottom: 3px solid var(--c); padding-bottom: 8px; }
+.ghead h2 { font-family: var(--disp); font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 0; line-height: 1.2; }
+.ghead h2 em { font-style: normal; color: var(--c); }
+.ghead p { margin: 0; color: var(--muted); }
+.tab { cursor: pointer; text-decoration: none; color: var(--ink); }
+.tab.q:hover, .tab:hover { border-color: var(--c); }
+.chip[data-s="1"] { --c: var(--g1); } .chip[data-s="2"] { --c: var(--g2); } .chip[data-s="3"] { --c: var(--g3); }
+.chip.on { background: var(--c); border-color: var(--c); } .chip.on, .chip.on i { color: #fff; }
+
+/* 선택형 문제 */
+.mcq { margin: 40px 0 8px; }
+.mcq .ghead { --c: #e0b400; }
+.score { position: sticky; top: 124px; z-index: 5; display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 8px 14px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; font-weight: 600; }
+.score .bar2 { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.score .bar2 i { display: block; height: 100%; width: 0; background: var(--green); transition: width .25s; }
+.mgroup { margin: 18px 0 0; font-family: var(--disp); font-size: 1.25rem; padding: 0 0 4px; }
+.mgroup.g1 { color: var(--g1); } .mgroup.g2 { color: var(--g2); } .mgroup.g3 { color: var(--g3); }
+.mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 800px) { .mgrid { grid-template-columns: 1fr; } }
+.mq { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; }
+.mq .qt { display: flex; gap: 10px; align-items: baseline; font-weight: 500; }
+.mq .qn { font-family: var(--disp); font-weight: 700; background: var(--hl); color: var(--hl-ink); border-radius: 50%; width: 26px; height: 26px; display: inline-grid; place-items: center; font-size: .85rem; flex: 0 0 auto; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+@media (max-width: 500px) { .opts { grid-template-columns: 1fr; } }
+.opt { text-align: left; border: 1.5px solid var(--line); background: color-mix(in srgb, var(--paper) 50%, var(--card)); border-radius: 10px; padding: 7px 12px; display: flex; gap: 8px; align-items: baseline; min-height: 40px; }
+.opt:hover:not(:disabled) { border-color: var(--blue); }
+.opt b { color: var(--muted); font-weight: 600; flex: 0 0 auto; }
+.opt:disabled { cursor: default; }
+.opt.ok { background: color-mix(in srgb, var(--green) 20%, var(--card)); border-color: var(--green); }
+.opt.bad { background: color-mix(in srgb, var(--red) 16%, var(--card)); border-color: var(--red); }
+.mq .why { margin-top: 10px; padding: 7px 12px; border-left: 4px solid var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); border-radius: 0 8px 8px 0; font-size: .92rem; }
+.mq.wrong .why { border-left-color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+
+
+/* 한 단원 = 한 페이지 */
+.page .unit { margin-top: 22px; }
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 22px 0 6px; }
+.pager button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 16px; font-weight: 600; text-align: center; }
+.pager button:hover:not(:disabled) { border-color: var(--c); }
+.pager button:disabled { opacity: .35; cursor: default; }
+.pager .pn { color: var(--muted); font-weight: 600; font-size: .95rem; }
+.pager .nx { background: var(--c); border-color: var(--c); color: #fff; }
+
+/* 용어 빈칸 */
+.cz { position: relative; display: inline-block; }
+.cz > .czb { border: 0; border-bottom: 2.5px dashed var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font-weight: 700; padding: 0 8px; border-radius: 6px 6px 0 0; min-width: 4.2em; font-size: inherit; line-height: 1.5; }
+.cz > .czb::after { content: " ▾"; font-size: .8em; }
+.cz.open > .czb { background: color-mix(in srgb, var(--c) 24%, transparent); }
+.czl { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; min-width: 150px; background: var(--card); border: 1.5px solid var(--c); border-radius: 10px; padding: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.18); display: grid; gap: 2px; }
+.czl button { text-align: left; border: 0; background: transparent; padding: 7px 12px; border-radius: 7px; font-weight: 500; font-size: .95rem; white-space: nowrap; }
+.czl button:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.czl button.bad { color: var(--red); text-decoration: line-through; opacity: .6; }
+.cz.ok > .czb { border-bottom: 2.5px solid var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.cz.ok > .czb::after { content: " ✓"; }
+.cz.shake > .czb { animation: sh .3s; }
+@keyframes sh { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.czcount { font-size: .85rem; color: var(--muted); margin-left: auto; }
+
+/* 예시 문제 */
+.example { margin-top: 20px; border-top: 2px dashed var(--line); padding-top: 14px; }
+.example h4 { margin: 0 0 8px; font-family: var(--disp); font-size: 1.1rem; }
+.example h4 span { background: var(--hl); color: var(--hl-ink); border-radius: 6px; padding: 1px 9px; margin-right: 8px; font-size: .9rem; }
+
+footer { padding: 24px 0 60px; color: var(--muted); font-size: .84rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 답안 수집: 로그인과 점수 표시 */
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0 0; font-size: .92rem; }
+.who[hidden] { display: none; }
+.who b { font-family: var(--disp); }
+.who .sc { margin-left: auto; font-weight: 600; }
+.who .sc em { font-style: normal; color: var(--green); }
+.who button { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 1px 11px; font-size: .82rem; }
+.chip.rt i::after { content: " ✓"; color: var(--green); }
+.chip.wr i::after { content: " ✗"; color: var(--red); }
+.chip.on.rt i::after, .chip.on.wr i::after { color: #fff; }
+.opt.wait { opacity: .6; }
+.mq .why.err { border-left-color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+.gate { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 18px; }
+.gate form { width: min(420px, 100%); background: var(--card); border: 1.5px solid var(--line); border-top: 6px solid var(--g1); border-radius: 16px; padding: 22px 24px 24px; box-shadow: 0 12px 40px rgba(0,0,0,.18); display: grid; gap: 12px; }
+.gate h2 { font-family: var(--disp); font-size: 1.6rem; margin: 0; }
+.gate p { margin: 0; color: var(--muted); font-size: .92rem; }
+.gate label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+.gate input { font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
+.gate input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.gate .go { border: 0; background: var(--g1); color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 1rem; }
+.gate .go:disabled { opacity: .6; }
+.gate .msg { color: var(--red); min-height: 1.3em; font-size: .9rem; font-weight: 500; }
+
+/* 교사용 */
+.classes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0 0; }
+.cbtn { border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 3px 10px; display: flex; align-items: baseline; gap: 6px; line-height: 1.3; }
+.cbtn b { font-family: var(--disp); }
+.cbtn small { color: var(--muted); font-size: .74rem; }
+.cbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.cbtn[aria-pressed="true"] small { color: inherit; opacity: .8; }
+.savest { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.live { margin: 26px 0 8px; background: var(--card); border: 1.5px solid var(--line); border-top: 6px solid var(--green); border-radius: 14px; padding: 14px 18px 16px; }
+.live h3 { margin: 0; font-family: var(--disp); font-size: 1.3rem; }
+.live h3 .liveno { font-family: inherit; font-size: .85rem; font-weight: 500; color: var(--muted); margin-left: 8px; }
+.livesum { margin: 6px 0 10px; }
+.livewrap { overflow-x: auto; }
+.live table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.live th, .live td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.live th { background: color-mix(in srgb, var(--blue) 8%, var(--card)); font-weight: 600; }
+.live tr.absent td { color: var(--muted); }
+.live td em { font-style: normal; font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 6px; }
+.live .o { color: var(--green); font-weight: 700; } .live .x { color: var(--red); font-weight: 700; } .live .n { color: var(--muted); }
+.strip { display: flex; gap: 2px; justify-content: center; }
+.strip i { width: 9px; height: 16px; border-radius: 2px; background: var(--line); display: block; }
+.strip i.o { background: var(--green); } .strip i.x { background: var(--red); }
+.strip i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+.livenote { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+.mq .opt { cursor: default; }
+#errbar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 200; background: #fff1f0; color: #8a1c14; border: 1.5px solid #e0a39d; border-radius: 10px; padding: 8px 12px; font-size: .85rem; display: none; white-space: pre-wrap; }
+
+
+.landing { width: min(420px, 100%); background: var(--card); border: 1.5px solid var(--line); border-top: 6px solid var(--g1); border-radius: 16px; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,.18); display: grid; gap: 12px; text-align: center; }
+.landing h2 { font-family: var(--disp); font-size: 1.7rem; margin: 0; }
+.landing p { margin: 0 0 4px; color: var(--muted); }
+.landing button { border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 16px 12px; font-size: 1.25rem; font-weight: 700; display: grid; gap: 4px; }
+.landing button small { font-size: .82rem; font-weight: 400; color: var(--muted); }
+.landing .who-s:hover { border-color: var(--g1); } .landing .who-t:hover { border-color: var(--g3); }
+.gate .back { border: 0; background: transparent; color: var(--muted); font-size: .88rem; padding: 4px; }
+.obtn { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 3px 12px; font-size: .85rem; }
+
+/* 학생: 제출·저장, 용어 빈칸 표시 */
+.cz > .czb::after { content: "▾"; position: absolute; right: .55em; font-size: .8em; }
+.cz.ok > .czb::after, .cz.wrong > .czb::after { content: ""; }
+.cz.set > .czb { border-bottom-style: solid; background: color-mix(in srgb, var(--c) 18%, transparent); }
+.cz.wrong > .czb { color: var(--red); border-bottom: 2.5px solid var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+.czl button.sel { background: color-mix(in srgb, var(--c) 16%, transparent); font-weight: 700; }
+.opt.sel { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--card)); }
+.opt.sel b { color: var(--blue); }
+.opt:disabled { opacity: .85; }
+.resline { min-height: 1.6em; margin-top: 8px; }
+.res { font-weight: 700; padding: 3px 12px; border-radius: 99px; }
+.res.o { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.res.x { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.actions button { border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 1rem; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+.actions .btn-submit { background: var(--blue); border-color: var(--blue); color: #fff; }
+.actions button:disabled { opacity: .45; }
+.actions .sum { font-weight: 600; }
+.actions .anote { color: var(--muted); font-size: .88rem; margin-left: auto; }
+.who .lk { font-weight: 700; color: var(--red); }
+.locked .pager button, .locked .tab, .locked .chip { pointer-events: none; opacity: .4; }
+/* 교사: 따라오기·잠금 */
+.ctlbtn { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 3px 12px; font-size: .88rem; font-weight: 600; }
+.ctlbtn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.ctlbtn.lockbtn[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.strip i.un { opacity: .45; }
+.liveall { margin-left: 12px; font-size: .8rem; padding: 2px 12px; }
+.live td em { white-space: nowrap; }
+.czl { color: var(--ink); }
+.czl button { color: var(--ink); }
+.czl button.sel { color: var(--ink); }
+
+/* 교사용 실시간 표 */
+.live .progh { margin-top: 22px; font-size: 1.1rem; border-top: 2px dashed var(--line); padding-top: 14px; }
+.live .lt th.bl small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; }
+.live .lt td.o, .live .lt td .o { color: var(--green); font-weight: 600; }
+.live .lt td.x, .live .lt td .x { color: var(--red); font-weight: 600; }
+.live .lt td.n { color: var(--muted); }
+.live tr.draft td { background: color-mix(in srgb, var(--hl) 14%, transparent); }
+.live .lt td { white-space: nowrap; }
+
+/* 교사용 빈칸: 눌러서 정답 보기 */
+.cz.reveal > .czb { border-bottom: 2.5px solid var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.cz.reveal > .czb::after { content: ""; }
+.cz > .czb { cursor: pointer; }
+
+/* 빈칸 크기 고정(선택·오답이어도 늘어나지 않음), 음절·낱말 중간에서 줄바꿈 금지 */
+.cz { white-space: nowrap; vertical-align: baseline; }
+.cz > .czb { position: relative; display: inline-block; box-sizing: border-box; min-width: 0; padding: 0 .3em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; vertical-align: baseline; }
+.cz > .czb::after { content: "▾"; position: absolute; right: .55em; top: 50%; transform: translateY(-50%); font-size: .8em; }
+.cz.ok > .czb::after, .cz.wrong > .czb::after, .cz.set > .czb::after, .cz.reveal > .czb::after { content: ""; }
+body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 공식 강조: 줄마다 따로 깔리는 형광펜, 묶음 구절은 통째로 내려감 */
+.t-f .tx { background: none; }
+.hl { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--hl) 60%, transparent) 58%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.nb { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.items .tx { text-wrap: pretty; }
+.nw { white-space: nowrap; }
+
+/* 제곱근·첨자 */
+.rad { white-space: nowrap; }
+.rad > .rv { border-top: 1.4px solid currentColor; padding: 0 .1em 0 .04em; margin-left: -.02em; display: inline-block; line-height: 1.1; }
+sup, sub { font-size: .7em; line-height: 0; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p class="kicker">2015 개정 중학교 수학 · 1~3학년 · 개념 총정리</p>
+  <h1>중학 수학 <span class="u">총정리</span></h1>
+  <p class="lede">한 단원이 한 페이지입니다. 정의 속 파란 용어는 빈칸을 눌러 알맞은 용어를 고르고, 단원 끝의 예시 문제로 개념을 확인합니다.</p>
+  <div class="tools">
+    <button class="tbtn" id="bigBtn" aria-pressed="false">글자 크게</button>
+    <button class="tbtn" id="resetBtn">설명 완료 표시 지우기</button>
+    <span class="hint">← → 키로 단원 이동</span>
+  </div>
+</div></header>
+
+<nav class="bar" id="bar" aria-label="바로가기"><div class="wrap">
+  <div class="who" id="who" hidden></div>
+  <div class="classes" id="classes"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="chips" id="chips"></div>
+</div></nav>
+
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">교육과정 기준: 2015 개정 중학교 수학.</div></footer>
+
+<div id="errbar"></div>
+<script>
+window.addEventListener("error",function(e){var b=document.getElementById("errbar");if(!b)return;b.style.display="block";b.textContent="화면 오류: "+(e.message||"")+" ("+(e.filename||"").split("/").pop()+":"+(e.lineno||"")+")\n이 문구를 선생님께 알려 주세요.";});
+</script>
+<script>
+/* 도형(SVG) 모음: 각 도형은 [그리기 함수, 설명] 쌍. 색은 페이지 CSS의 클래스가 정한다. */
+(function () {
+  const R = (n) => Math.round(n * 10) / 10;
+  const rad = (d) => (d * Math.PI) / 180;
+  const pt = (cx, cy, r, deg) => [cx + r * Math.cos(rad(deg)), cy - r * Math.sin(rad(deg))];
+  const svg = (w, h, inner, label) =>
+    `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  const ln = (a, b, c = 'k') => `<line class="${c}" x1="${R(a[0])}" y1="${R(a[1])}" x2="${R(b[0])}" y2="${R(b[1])}"/>`;
+  const tx = (x, y, s, c = 't', anc = 'middle') => (typeof s === 'string' && /[⟦√⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ₀₁₂₃₄₅₆₇₈₉^_]/.test(s) ? mt(x, y, s, c, anc) : `<text class="${c}" x="${R(x)}" y="${R(y)}" text-anchor="${anc}">${s}</text>`);
+  /* 수식이 들어간 한 줄: 분수 ⟦분자|분모⟧, 제곱근 √(…)·√x, 위첨자 ^{n}·², 아래첨자 _{n}·₁ 를 직접 그립니다. */
+  const FS = { t: 13, tl: 16, tm: 12.5, tb: 13, tr: 13, tg: 13 };
+  const BOLD = { t: 600, tl: 600, tb: 600, tr: 600, tg: 600 };
+  const CV = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+  const cwid = (str, fs, c = 't') => {
+    if (CV) {
+      const fam = (getComputedStyle(document.body).fontFamily || 'sans-serif');
+      const wt = c.split(' ').map((k) => BOLD[k]).find(Boolean) || 400;
+      CV.font = `${wt} ${fs}px ${fam}`; return CV.measureText(String(str)).width;
+    }
+    return [...String(str)].reduce((a, ch) => a + (/[ㄱ-힣]/.test(ch) ? 1 : /[0-9]/.test(ch) ? 0.58 : /[a-zA-Zπ]/.test(ch) ? 0.6 : /[ ·]/.test(ch) ? 0.32 : 0.62), 0) * fs;
+  };
+  const SUPU = '⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ', SUPN = '0123456789n', SUBU = '₀₁₂₃₄₅₆₇₈₉ₙ';
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const mparse = (str) => {
+    const out = []; let buf = '', i = 0; const flush = () => { if (buf) out.push({ t: 'txt', s: buf }); buf = ''; };
+    const close = (open, cl, from) => { let d = 0; for (let j = from; j < str.length; j++) { if (str[j] === open) d++; else if (str[j] === cl && --d === 0) return j; } return -1; };
+    while (i < str.length) {
+      const ch = str[i];
+      if (ch === '⟦') { const j = str.indexOf('⟧', i); const [n, d] = str.slice(i + 1, j).split('|'); flush(); out.push({ t: 'frac', n: mparse(n), d: mparse(d || '') }); i = j + 1; continue; }
+      if (ch === '√') {
+        flush();
+        if (str[i + 1] === '(') { const j = close('(', ')', i + 1); out.push({ t: 'rad', k: mparse(str.slice(i + 2, j)) }); i = j + 1; continue; }
+        const m = /^[0-9a-zA-Zπ]+(?:\^\{[^}]*\}|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)?/.exec(str.slice(i + 1)); const tok = m ? m[0] : '';
+        out.push({ t: 'rad', k: mparse(tok) }); i += 1 + tok.length; continue;
+      }
+      if (ch === '^' && str[i + 1] === '{') { const j = str.indexOf('}', i); flush(); out.push({ t: 'sup', s: str.slice(i + 2, j) }); i = j + 1; continue; }
+      if (ch === '_' && str[i + 1] === '{') { const j = str.indexOf('}', i); flush(); out.push({ t: 'sub', s: str.slice(i + 2, j) }); i = j + 1; continue; }
+      if (SUPU.includes(ch)) { let j = i, t = ''; while (j < str.length && SUPU.includes(str[j])) t += SUPN[SUPU.indexOf(str[j++])]; flush(); out.push({ t: 'sup', s: t }); i = j; continue; }
+      if (SUBU.includes(ch)) { let j = i, t = ''; while (j < str.length && SUBU.includes(str[j])) t += SUPN[SUBU.indexOf(str[j++])]; flush(); out.push({ t: 'sub', s: t }); i = j; continue; }
+      buf += ch; i++;
+    }
+    flush(); return out;
+  };
+  const mlay = (nodes, fs, c) => nodes.map((n) => {
+    if (n.t === 'txt') return { n, w: cwid(n.s, fs, c) };
+    if (n.t === 'sup' || n.t === 'sub') return { n, w: cwid(n.s, fs * 0.7, c) + 1 };
+    if (n.t === 'frac') { const sf = fs * 0.84, a = mlay(n.n, sf, c), b = mlay(n.d, sf, c); const wa = a.reduce((x, y) => x + y.w, 0), wb = b.reduce((x, y) => x + y.w, 0); return { n, a, b, sf, w: Math.max(wa, wb) + 6, wa, wb }; }
+    const k = mlay(n.k, fs, c), wk = k.reduce((x, y) => x + y.w, 0), wr = cwid('√', fs, c); return { n, k, wk, wr, w: wr + wk + 2 };
+  });
+  const mdraw = (L, x, y, fs, c) => {
+    let o = '';
+    L.forEach((l) => {
+      const n = l.n;
+      if (n.t === 'txt') o += `<text class="${c}" style="white-space:pre" x="${R(x)}" y="${R(y)}" text-anchor="start">${esc(n.s)}</text>`;
+      else if (n.t === 'sup') o += `<text class="${c}" style="font-size:${R(fs * 0.7)}px" x="${R(x)}" y="${R(y - fs * 0.42)}" text-anchor="start">${esc(n.s)}</text>`;
+      else if (n.t === 'sub') o += `<text class="${c}" style="font-size:${R(fs * 0.7)}px" x="${R(x)}" y="${R(y + fs * 0.24)}" text-anchor="start">${esc(n.s)}</text>`;
+      else if (n.t === 'frac') {
+        const bar = y - fs * 0.32, sf = l.sf;
+        o += mdraw(l.a, x + (l.w - l.wa) / 2, bar - 4, sf, c);
+        o += `<line class="k thin2" x1="${R(x + 1)}" y1="${R(bar)}" x2="${R(x + l.w - 1)}" y2="${R(bar)}"/>`;
+        o += mdraw(l.b, x + (l.w - l.wb) / 2, bar + sf * 0.95 + 3.5, sf, c);
+      } else {
+        o += `<text class="${c}" x="${R(x)}" y="${R(y)}" text-anchor="start">√</text>`;
+        const top = y - fs * 0.98;
+        o += `<line class="k thin2" x1="${R(x + l.wr - 1)}" y1="${R(top)}" x2="${R(x + l.w - 1)}" y2="${R(top)}"/>` + mdraw(l.k, x + l.wr + 1, y, fs, c);
+      }
+      x += l.w;
+    });
+    return o;
+  };
+  const mt = (x, y, parts, c = 't', anc = 'middle') => {
+    if (Array.isArray(parts)) parts = parts.map((p) => (Array.isArray(p) ? `⟦${p[0]}|${p[1]}⟧` : p)).join('');
+    const fs = c.split(' ').map((k) => FS[k]).find(Boolean) || 13;
+    const L = mlay(mparse(String(parts)), fs, c), tot = L.reduce((a, l) => a + l.w, 0);
+    const x0 = anc === 'middle' ? x - tot / 2 : anc === 'end' ? x - tot : x;
+    return mdraw(L, x0, y, fs, c);
+  };
+  const P = (pts) => pts.map((p) => R(p[0]) + ',' + R(p[1])).join(' ');
+  const poly = (pts, c = 'k') => `<polygon class="${c}" points="${P(pts)}"/>`;
+  const pl = (pts, c = 'k') => `<polyline class="${c}" points="${P(pts)}"/>`;
+  const ci = (p, r, c = 'k') => `<circle class="${c}" cx="${R(p[0])}" cy="${R(p[1])}" r="${r}"/>`;
+  const dot = (p, c = 'dot') => ci(p, 3.6, c);
+  const rect = (x, y, w, h, c = 'k', rx = 0) => `<rect class="${c}" x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" rx="${rx}"/>`;
+  const arc = (cx, cy, r, a0, a1, c = 'k') => {
+    const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a1);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0, sweep = a1 > a0 ? 0 : 1;
+    return `<path class="${c}" d="M${R(x0)} ${R(y0)} A${r} ${r} 0 ${large} ${sweep} ${R(x1)} ${R(y1)}"/>`;
+  };
+  const sector = (cx, cy, r, a0, a1, c = 'fb') => {
+    const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a1);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0, sweep = a1 > a0 ? 0 : 1;
+    return `<path class="${c}" d="M${cx} ${cy} L${R(x0)} ${R(y0)} A${r} ${r} 0 ${large} ${sweep} ${R(x1)} ${R(y1)} Z"/>`;
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const unit = (a, b) => { const d = dist(a, b) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+  const angOf = (v, p) => (Math.atan2(-(p[1] - v[1]), p[0] - v[0]) * 180) / Math.PI;
+  const span = (v, p1, p2) => { const a1 = angOf(v, p1); let d = angOf(v, p2) - a1; while (d > 180) d -= 360; while (d < -180) d += 360; return [a1, d]; };
+  const angMark = (v, p1, p2, r, c = 'r') => { const [a1, d] = span(v, p1, p2); return arc(v[0], v[1], r, a1, a1 + d, c); };
+  const angLabel = (v, p1, p2, r, s, c = 'tr') => { const [a1, d] = span(v, p1, p2); const q = pt(v[0], v[1], r, a1 + d / 2); return tx(q[0], q[1] + 4, s, c); };
+  const rightMark = (v, p1, p2, s = 9) => {
+    const u = unit(v, p1), w = unit(v, p2);
+    return pl([[v[0] + u[0] * s, v[1] + u[1] * s], [v[0] + (u[0] + w[0]) * s, v[1] + (u[1] + w[1]) * s], [v[0] + w[0] * s, v[1] + w[1] * s]], 'k thin2');
+  };
+  const tick = (p, q, n = 1, c = 'k') => {
+    const m = mid(p, q), u = unit(p, q), nx = -u[1], ny = u[0];
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 5, cx = m[0] + u[0] * o, cy = m[1] + u[1] * o;
+      s += ln([cx - nx * 5, cy - ny * 5], [cx + nx * 5, cy + ny * 5], c);
+    }
+    return s;
+  };
+  const label = (p, s, dx, dy, c = 't') => tx(p[0] + dx, p[1] + dy, s, c);
+
+  /* 좌표평면 틀: 눈금선, 축, 눈금 숫자 */
+  const plane = (ox, oy, u, x0, x1, y0, y1, nums = true) => {
+    const X = (x) => ox + u * x, Y = (y) => oy - u * y;
+    let s = '';
+    for (let x = Math.ceil(x0); x <= x1; x++) s += `<line class="gr" x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}"/>`;
+    for (let y = Math.ceil(y0); y <= y1; y++) s += `<line class="gr" x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}"/>`;
+    s += ln([X(x0), oy], [X(x1), oy]) + ln([ox, Y(y0)], [ox, Y(y1)]);
+    s += tx(X(x1) - 2, oy + 14, 'x', 'tm') + tx(ox + 10, Y(y1) + 8, 'y', 'tm') + tx(ox - 7, oy + 13, 'O', 'tm');
+    if (nums) {
+      for (let x = Math.ceil(x0) + 1; x < x1; x++) if (x !== 0) s += tx(X(x), oy + 13, x, 'tm');
+      for (let y = Math.ceil(y0) + 1; y < y1; y++) if (y !== 0) s += tx(ox - 8, Y(y) + 4, y, 'tm', 'end');
+    }
+    return { s, X, Y };
+  };
+
+  const F = {};
+
+  /* ───── 중1 ───── */
+  F.factorTree = [() => {
+    const n = { r: [150, 24], a: [100, 66], b: [200, 66], c: [160, 108], d: [240, 108], e: [205, 150], f: [275, 150], g: [245, 192], h: [305, 192] };
+    const val = { r: 108, a: 2, b: 54, c: 2, d: 27, e: 3, f: 9, g: 3, h: 3 };
+    const prime = new Set(['a', 'c', 'e', 'g', 'h']);
+    let s = '';
+    [['r', 'a'], ['r', 'b'], ['b', 'c'], ['b', 'd'], ['d', 'e'], ['d', 'f'], ['f', 'g'], ['f', 'h']].forEach(([p, q]) => {
+      s += ln([n[p][0], n[p][1] + 12], [n[q][0], n[q][1] - 12]);
+    });
+    for (const k in n) {
+      s += ci(n[k], 13, prime.has(k) ? 'fb' : 'nd') + tx(n[k][0], n[k][1] + 4.5, val[k], prime.has(k) ? 'tb' : 't');
+    }
+    s += tx(14, 150, '108', 'tl', 'start') + tx(14, 176, '= 2² × 3³', 'tl tb', 'start') + tx(14, 200, '파란 원은 소인수', 'tm', 'start');
+    return svg(340, 214, s, '108을 소인수분해하면 2의 제곱과 3의 세제곱의 곱');
+  }, '나눠지는 대로 가지를 치고, 더 나눌 수 없는 소수만 모으면 108 = 2² × 3³입니다.'];
+
+  F.absLine = [() => {
+    const X = (v) => 170 + v * 28;
+    let s = ln([X(-5.4), 60], [X(5.4), 60]);
+    s += pl([[X(5.4) - 7, 55], [X(5.4), 60], [X(5.4) - 7, 65]]) + pl([[X(-5.4) + 7, 55], [X(-5.4), 60], [X(-5.4) + 7, 65]]);
+    for (let v = -5; v <= 5; v++) s += ln([X(v), 55], [X(v), 65]) + tx(X(v), 82, v, v === 0 ? 't' : 'tm');
+    s += `<path class="r" d="M${X(-3)} 48 Q${X(-1.5)} 18 ${X(0)} 48"/>` + `<path class="b" d="M${X(0)} 48 Q${X(1.5)} 18 ${X(3)} 48"/>`;
+    s += tx(X(-1.5), 22, '|−3| = 3', 'tr') + tx(X(1.5), 22, '|3| = 3', 'tb');
+    s += dot([X(-3), 60], 'dotr') + dot([X(3), 60], 'dotb') + dot([X(0), 60], 'dot');
+    s += tx(170, 110, '절댓값은 원점까지의 거리이므로 0 이상입니다', 'tm');
+    return svg(340, 120, s, '수직선에서 -3과 3은 원점에서 같은 거리 3');
+  }, '−3과 3은 원점에서 같은 거리에 있으므로 절댓값이 같습니다.'];
+
+  F.balance = [() => {
+    let s = ln([40, 52], [300, 52]) + poly([[170, 52], [150, 128], [190, 128]], 'fh') + ln([128, 128], [212, 128]);
+    // 왼쪽 접시
+    s += ln([70, 52], [48, 96]) + ln([70, 52], [92, 96]) + ln([40, 96], [100, 96], 'b');
+    s += rect(48, 74, 22, 22, 'fb', 3) + tx(59, 90, 'x', 'tb') + rect(72, 74, 22, 22, 'nd2', 3) + tx(83, 90, '3', 't');
+    // 오른쪽 접시
+    s += ln([270, 52], [248, 96]) + ln([270, 52], [292, 96]) + ln([240, 96], [300, 96], 'b');
+    s += rect(246, 74, 48, 22, 'nd2', 3) + tx(270, 90, '7', 't');
+    s += tx(170, 22, 'x + 3 = 7', 'tl');
+    s += tx(170, 150, '양쪽에서 같은 3을 빼도 저울은 평형을 유지합니다', 'tm');
+    s += tx(170, 172, 'x = 4', 'tl tb');
+    return svg(340, 184, s, '저울의 양쪽에서 같은 수를 빼면 평형이 유지되어 x가 4가 되는 모양');
+  }, '등식의 성질: 양변에 같은 수를 더하거나 빼도, 0이 아닌 같은 수를 곱하거나 나눠도 등식은 성립합니다.'];
+
+  F.quadrants = [() => {
+    const pn = plane(150, 150, 26, -5, 5, -5, 5);
+    const { X, Y } = pn;
+    let s = pn.s;
+    const pts = [[3, 2, 'P(3, 2)', 'dotb', 'tb', -16], [3, -2, 'x축 대칭 (3, −2)', 'dotr', 'tr', 18], [-3, 2, 'y축 대칭 (−3, 2)', 'dotr', 'tr', -10], [-3, -2, '원점 대칭 (−3, −2)', 'dotr', 'tr', 18]];
+    pts.forEach(([x, y, t, d, c, dy]) => { s += dot([X(x), Y(y)], d) + tx(X(x), Y(y) + dy, t, c); });
+    s += tx(X(4.4), Y(4.5), 'Ⅰ', 'tl') + tx(X(-4.4), Y(4.5), 'Ⅱ', 'tl') + tx(X(-4.4), Y(-4.2), 'Ⅲ', 'tl') + tx(X(4.4), Y(-4.2), 'Ⅳ', 'tl');
+    return svg(300, 300, s, '좌표평면의 네 사분면과 점 (3,2)의 대칭점');
+  }, '오른쪽 위가 제1사분면, 시계 반대 방향으로 제2·3·4사분면입니다. 대칭점은 부호만 바뀝니다.'];
+
+  F.proportion = [() => {
+    let s = '';
+    const L = plane(85, 90, 19, -4, 4, -4, 4, false), Rr = plane(255, 90, 19, -4, 4, -4, 4, false);
+    s += L.s + Rr.s;
+    const seg = (pn, a, c) => ln([pn.X(-2), pn.Y(-2 * a)], [pn.X(2), pn.Y(2 * a)], c);
+    s += seg(L, 2, 'b') + seg(L, 0.5, 'g') + seg(L, -1, 'r');
+    s += tx(L.X(2.1), L.Y(4.2), 'y=2x', 'tb', 'start') + mt(L.X(2.6), L.Y(1.6), ['y=', ['1', '2'], 'x'], 'tg', 'start') + tx(L.X(2.2), L.Y(-2.7), 'y=−x', 'tr', 'start');
+    const curve = (pn, k, c) => {
+      let a = [], b = [];
+      for (let x = 1; x <= 4.001; x += 0.1) { a.push([pn.X(x), pn.Y(k / x)]); b.push([pn.X(-x), pn.Y(-k / x)]); }
+      return pl(a, c) + pl(b, c);
+    };
+    s += curve(Rr, 4, 'b') + curve(Rr, -4, 'r');
+    s += mt(Rr.X(2.2), Rr.Y(2.9), ['y=', ['4', 'x']], 'tb', 'start') + mt(Rr.X(-3.9), Rr.Y(3.4), ['y=−', ['4', 'x']], 'tr', 'start');
+    s += tx(85, 186, '정비례 y=ax', 'tm') + mt(255, 186, ['반비례 y=', ['a', 'x']], 'tm');
+    return svg(340, 194, s, '정비례는 원점을 지나는 직선, 반비례는 쌍곡선');
+  }, '정비례는 원점을 지나는 직선, 반비례는 두 축에 한없이 가까워지지만 만나지 않는 한 쌍의 곡선입니다.'];
+
+  const parallel = (mode) => () => {
+    const P1 = [200, 56], P2 = [140, 136];
+    let s = ln([20, 56], [320, 56]) + ln([20, 136], [320, 136]) + ln([114.5, 170], [242, 0], 'k');
+    s += pl([[300, 49], [310, 56], [300, 63]], 'k thin2') + pl([[300, 129], [310, 136], [300, 143]], 'k thin2');
+    const t = 53.13;
+    if (mode === 'corr') {
+      s += sector(P1[0], P1[1], 24, 0, t, 'fb') + sector(P2[0], P2[1], 24, 0, t, 'fb');
+      s += tx(P1[0] + 34, P1[1] - 6, '∠a', 'tb') + tx(P2[0] + 34, P2[1] - 6, '∠a', 'tb');
+      s += tx(170, 188, '동위각: 같은 위치 → 크기가 같다', 'tm');
+    } else {
+      s += sector(P1[0], P1[1], 24, 180, 180 + t, 'fr') + sector(P2[0], P2[1], 24, 0, t, 'fr');
+      s += tx(P1[0] - 36, P1[1] + 30, '∠b', 'tr') + tx(P2[0] + 34, P2[1] - 6, '∠b', 'tr');
+      s += tx(170, 188, '엇각: 엇갈린 위치 → 크기가 같다', 'tm');
+    }
+    s += tx(30, 46, 'l', 'tm') + tx(30, 126, 'm', 'tm');
+    return svg(340, 198, s, '평행한 두 직선과 한 직선이 만날 때 같은 크기의 각');
+  };
+  F.parallelCorr = [parallel('corr'), '평행한 두 직선 l ∥ m이 한 직선과 만나면 동위각의 크기가 같습니다. 거꾸로 동위각이 같으면 두 직선은 평행합니다.'];
+  F.parallelAlt = [parallel('alt'), '평행하면 엇각의 크기도 같고, 엇각이 같으면 두 직선은 평행합니다.'];
+
+  F.vertical = [() => {
+    const O = [170, 74], L = 104;
+    let s = '';
+    const arcs = [[20, 130, 'fb'], [130, 200, 'fr'], [200, 310, 'fb'], [310, 380, 'fr']];
+    arcs.forEach(([a0, a1, c]) => { s += sector(O[0], O[1], 30, a0, a1, c); });
+    s += ln(pt(O[0], O[1], L, 20), pt(O[0], O[1], L, 200)) + ln(pt(O[0], O[1], L, 130), pt(O[0], O[1], L, 310));
+    const lab = [[75, '∠a', 'tb'], [165, '∠b', 'tr'], [255, '∠a', 'tb'], [345, '∠b', 'tr']];
+    lab.forEach(([m, t, c]) => { const q = pt(O[0], O[1], 50, m); s += tx(q[0], q[1] + 4, t, c); });
+    s += dot(O);
+    return svg(340, 150, s, '두 직선이 만날 때 마주 보는 각은 크기가 같다');
+  }, '맞꼭지각(마주 보는 각)의 크기는 같습니다. 이웃한 두 각의 합은 180°입니다.'];
+
+  F.bisector = [() => {
+    const A = [70, 110], B = [270, 110], r = 120, h = Math.sqrt(r * r - 100 * 100);
+    const Pp = [170, 110 - h], Q = [170, 110 + h];
+    const a0 = Math.atan2(h, 100) * 180 / Math.PI;
+    let s = ln(A, B, 'b') + arc(A[0], A[1], r, -a0 - 8, a0 + 8, 'g') + arc(B[0], B[1], r, 180 - a0 - 8, 180 + a0 + 8, 'g');
+    s += ln(Pp, Q, 'r') + rightMark([170, 110], [200, 110], [170, 80], 9);
+    s += dot(A) + dot(B) + dot(Pp) + dot(Q) + dot([170, 110], 'dotr');
+    s += label(A, 'A', -4, 22) + label(B, 'B', 4, 22) + label(Pp, 'P', 12, 4) + label(Q, 'Q', 12, 6) + label([170, 110], 'M', -12, 20, 'tr');
+    s += tx(170, 214, 'A, B에서 같은 반지름의 호 → 교점 P, Q → 직선 PQ', 'tm');
+    return svg(340, 224, s, '선분 AB의 수직이등분선 작도');
+  }, '같은 반지름으로 양 끝에서 호를 그려 만난 두 점 P, Q를 이으면 PQ는 AB의 수직이등분선이고 AB와의 교점 M은 중점입니다.'];
+
+  F.congruence = [() => {
+    const tri = (ox) => [[ox, 80], [ox + 78, 80], [ox + 26, 22]];
+    let s = '';
+    // SSS
+    let t = tri(14); s += poly(t, 'k') + tick(t[0], t[1], 1) + tick(t[1], t[2], 2) + tick(t[2], t[0], 3);
+    s += tx(53, 108, 'SSS', 'tb') + tx(53, 124, '세 변', 'tm');
+    // SAS
+    t = tri(130); s += poly(t, 'k') + tick(t[0], t[1], 1) + tick(t[2], t[0], 2) + angMark(t[0], t[1], t[2], 14, 'r');
+    s += tx(169, 108, 'SAS', 'tb') + tx(169, 124, '두 변과 끼인각', 'tm');
+    // ASA
+    t = tri(246); s += poly(t, 'k') + tick(t[0], t[1], 2) + angMark(t[0], t[1], t[2], 14, 'r') + angMark(t[1], t[2], t[0], 14, 'g');
+    s += tx(285, 108, 'ASA', 'tb') + tx(285, 124, '한 변과 양 끝각', 'tm');
+    return svg(340, 134, s, '삼각형의 합동 조건 SSS, SAS, ASA');
+  }, '같은 표시(눈금·호)는 같은 크기입니다. 세 경우 중 하나만 만족해도 두 삼각형은 합동입니다.'];
+
+  F.polygonSum = [() => {
+    const c = [110, 100], r = 78, v = [];
+    for (let i = 0; i < 6; i++) v.push(pt(c[0], c[1], r, 90 - i * 60));
+    let s = poly(v, 'k');
+    [2, 3, 4].forEach((i) => { s += ln(v[0], v[i], 'd'); });
+    const cols = ['fb', 'fg', 'fr', 'fh'];
+    s = '';
+    const tris = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 5]];
+    tris.forEach((t, i) => { s += poly(t.map((k) => v[k]), cols[i]); });
+    s += poly(v, 'k');
+    s += tx(250, 62, '육각형', 'tl', 'middle') + tx(250, 86, '삼각형 4개', 't') + tx(250, 108, '180° × 4 = 720°', 'tl tb') + tx(250, 134, '내각의 합 180°×(n−2)', 'tm') + tx(250, 152, '외각의 합 360°', 'tm');
+    return svg(340, 190, s, '한 꼭짓점에서 대각선을 그어 육각형을 삼각형 4개로 나눈 모양');
+  }, '한 꼭짓점에서 그은 대각선이 n각형을 (n−2)개의 삼각형으로 나누므로 내각의 합은 180°×(n−2)입니다.'];
+
+  F.sector = [() => {
+    const O = [110, 105], r = 78, A = pt(O[0], O[1], r, 15), B = pt(O[0], O[1], r, 105);
+    let s = ci(O, r, 'k') + sector(O[0], O[1], r, 15, 105, 'fb') + ln(A, B, 'r');
+    s += ln(O, A) + ln(O, B) + dot(O);
+    s += angMark(O, A, B, 20, 'r') + tx(O[0] + 12, O[1] - 30, 'x°', 'tr');
+    s += label(O, 'O', -10, 16) + label(A, 'A', 12, 2) + label(B, 'B', -6, -8);
+    s += tx(250, 40, '부채꼴', 'tb', 'start') + tx(250, 62, '호 AB + 반지름 2개', 'tm', 'start');
+    s += tx(250, 92, '현 AB', 'tr', 'start') + tx(250, 114, '활꼴: 호와 현', 'tm', 'start');
+    s += mt(250, 138, ['l = 2πr × ', ['x', '360']], 'tl', 'start') + mt(250, 170, ['S = πr² × ', ['x', '360']], 'tl', 'start');
+    return svg(380, 200, s, '원의 중심각, 호, 현, 부채꼴, 활꼴');
+  }, '중심각의 크기에 호의 길이와 부채꼴의 넓이는 정비례합니다. 현의 길이는 정비례하지 않습니다.'];
+
+  F.solids = [() => {
+    const ry = 9, top = 36, h = 76, rr = 38;
+    let s = '';
+    // 원뿔
+    const cx1 = 58;
+    s += `<path class="k" d="M${cx1 - rr} ${top + h} A${rr} ${ry} 0 0 0 ${cx1 + rr} ${top + h}"/>` + `<path class="d" d="M${cx1 - rr} ${top + h} A${rr} ${ry} 0 0 1 ${cx1 + rr} ${top + h}"/>`;
+    s += ln([cx1, top], [cx1 - rr, top + h]) + ln([cx1, top], [cx1 + rr, top + h]);
+    s += tx(cx1, 158, '원뿔 1', 'tb');
+    // 구
+    const cx2 = 170;
+    s += ci([cx2, top + h / 2], rr, 'k') + `<ellipse class="d" cx="${cx2}" cy="${top + h / 2}" rx="${rr}" ry="${ry}"/>`;
+    s += tx(cx2, 158, '구 2', 'tg');
+    // 원기둥
+    const cx3 = 282;
+    s += `<ellipse class="k" cx="${cx3}" cy="${top}" rx="${rr}" ry="${ry}"/>` + `<path class="k" d="M${cx3 - rr} ${top + h} A${rr} ${ry} 0 0 0 ${cx3 + rr} ${top + h}"/>` + `<path class="d" d="M${cx3 - rr} ${top + h} A${rr} ${ry} 0 0 1 ${cx3 + rr} ${top + h}"/>`;
+    s += ln([cx3 - rr, top], [cx3 - rr, top + h]) + ln([cx3 + rr, top], [cx3 + rr, top + h]);
+    s += tx(cx3, 158, '원기둥 3', 'tr');
+    s += tx(170, 14, '지름 = 높이인 세 입체의 부피비', 'tm');
+    s += mt(170, 182, [['1', '3'], 'πr²h  :  ', ['4', '3'], 'πr³  :  πr²h  =  1 : 2 : 3'], 'tl');
+    return svg(340, 198, s, '높이와 지름이 같은 원뿔, 구, 원기둥의 부피비는 1 대 2 대 3');
+  }, '반지름이 r, 높이가 2r일 때 원뿔·구·원기둥의 부피는 ⟦2|3⟧πr³, ⟦4|3⟧πr³, 2πr³이므로 1 : 2 : 3입니다.'];
+
+
+  /* 정다면체 다섯 가지 (보이는 모서리는 실선, 가려진 모서리는 점선) */
+  F.platonic = [() => {
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const nrm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+    const combos = (n, k) => { const r = []; (function g(st, cur) { if (cur.length === k) { r.push(cur.slice()); return; } for (let i = st; i < n; i++) { cur.push(i); g(i + 1, cur); cur.pop(); } })(0, []); return r; };
+    const ico = []; [-1, 1].forEach((a) => [-1, 1].forEach((b) => { ico.push([0, a, b * PHI], [a, b * PHI, 0], [b * PHI, 0, a]); }));
+    const icoF = combos(12, 3).filter((t) => d3(ico[t[0]], ico[t[1]]) < 2.01 && d3(ico[t[1]], ico[t[2]]) < 2.01 && d3(ico[t[0]], ico[t[2]]) < 2.01);
+    const cen = (f, V) => f.reduce((a, i) => [a[0] + V[i][0] / f.length, a[1] + V[i][1] / f.length, a[2] + V[i][2] / f.length], [0, 0, 0]);
+    const dodV = icoF.map((f) => nrm(cen(f, ico)).map((x) => x * 1.4));
+    const dodF = ico.map((_, vi) => icoF.map((f, fi) => (f.includes(vi) ? fi : -1)).filter((i) => i >= 0));
+    const cube = []; [-1, 1].forEach((x) => [-1, 1].forEach((y) => [-1, 1].forEach((z) => cube.push([x, y, z]))));
+    const cubeF = []; [0, 1, 2].forEach((ax) => [-1, 1].forEach((sg) => cubeF.push(cube.map((v, i) => (v[ax] === sg ? i : -1)).filter((i) => i >= 0))));
+    const oct = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    const octF = []; [0, 1].forEach((a) => [2, 3].forEach((b) => [4, 5].forEach((c) => octF.push([a, b, c]))));
+    const tet = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]], tetF = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+    const defs = [
+      { n: '정사면체', f: 4, V: tet, F: tetF, k: 'tb', sc: 19, col: 'fb' },
+      { n: '정육면체', f: 6, V: cube, F: cubeF, k: 'tg', sc: 18, col: 'fb' },
+      { n: '정팔면체', f: 8, V: oct, F: octF, k: 'tr', sc: 30, col: 'fb' },
+      { n: '정십이면체', f: 12, V: dodV, F: dodF, k: 'tb', sc: 22, col: 'fb' },
+      { n: '정이십면체', f: 20, V: ico, F: icoF, k: 'tg', sc: 16, col: 'fb' },
+    ];
+    const rot0 = (v, ya, xa) => {
+      const x1 = v[0] * Math.cos(ya) + v[2] * Math.sin(ya), z1 = -v[0] * Math.sin(ya) + v[2] * Math.cos(ya);
+      const y2 = v[1] * Math.cos(xa) - z1 * Math.sin(xa), z2 = v[1] * Math.sin(xa) + z1 * Math.cos(xa);
+      return [x1, y2, z2];
+    };
+    let s = '';
+    defs.forEach((d, k) => {
+      const rot = (v) => (k === 0 ? rot0(v, rad(-20), rad(38)) : rot0(v, rad(-28), rad(24)));
+      const cx = 38 + k * 76, cy = 52;
+      const V = d.V.map(rot), c0 = V.reduce((a, v) => [a[0] + v[0] / V.length, a[1] + v[1] / V.length, a[2] + v[2] / V.length], [0, 0, 0]);
+      const P2 = V.map((v) => [cx + v[0] * d.sc, cy - v[1] * d.sc]);
+      // 각 면: 꼭짓점을 평면에서 각도순으로 정렬, 바깥 법선 구하기
+      const faces = d.F.map((idx) => {
+        const fc = cen(idx, V); let nn = nrm(cross(sub(V[idx[1]], V[idx[0]]), sub(V[idx[2]], V[idx[0]])));
+        if (dot3(nn, sub(fc, c0)) < 0) nn = nn.map((x) => -x);
+        const e1 = nrm(sub(V[idx[0]], fc)), e2 = cross(nn, e1);
+        const ord = idx.slice().sort((a, b) => Math.atan2(dot3(sub(V[a], fc), e2), dot3(sub(V[a], fc), e1)) - Math.atan2(dot3(sub(V[b], fc), e2), dot3(sub(V[b], fc), e1)));
+        return { ord, front: nn[2] > 0.001 };
+      });
+      const edges = new Map();
+      faces.forEach((f) => f.ord.forEach((a, i) => { const b = f.ord[(i + 1) % f.ord.length], key = a < b ? a + '-' + b : b + '-' + a; const e = edges.get(key) || { a, b, front: false }; e.front = e.front || f.front; edges.set(key, e); }));
+      faces.filter((f) => f.front).forEach((f) => { s += `<polygon class="${d.col} thin2" style="stroke:none" points="${P(f.ord.map((i) => P2[i]))}"/>`; });
+      edges.forEach((e) => { if (!e.front) s += ln(P2[e.a], P2[e.b], 'd').replace('/>', ' style="opacity:.5"/>'); });
+      edges.forEach((e) => { if (e.front) s += ln(P2[e.a], P2[e.b], 'k'); });
+      s += tx(cx, 104, d.n, d.k) + tx(cx, 122, `면 ${d.f}개`, 'tm');
+    });
+    return svg(380, 134, s, '정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체의 모양');
+  }, '정다면체는 정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체의 5가지뿐입니다. 점선은 뒤쪽에 가려진 모서리입니다.'];
+
+  F.histogram = [() => {
+    const ox = 48, oy = 156, bw = 36, k = 10; // k: 도수 1당 높이
+    const f = [3, 7, 12, 8, 5], lab = ['50', '60', '70', '80', '90', '100'];
+    let s = '';
+    for (let v = 0; v <= 12; v += 4) s += `<line class="gr" x1="${ox}" y1="${oy - v * k}" x2="${ox + 7 * bw}" y2="${oy - v * k}"/>` + tx(ox - 6, oy - v * k + 4, v, 'tm', 'end');
+    s += ln([ox, oy], [ox + 7 * bw, oy]) + ln([ox, oy], [ox, oy - 130]);
+    f.forEach((v, i) => { s += rect(ox + (i + 1) * bw, oy - v * k, bw, v * k, 'fb'); s += tx(ox + (i + 1) * bw + bw / 2, oy - v * k + 16, v, 'tb'); });
+    lab.forEach((l, i) => { s += tx(ox + (i + 1) * bw, oy + 14, l, 'tm'); });
+    const pts = [[ox + 0.5 * bw, oy]];
+    f.forEach((v, i) => pts.push([ox + (i + 1.5) * bw, oy - v * k]));
+    pts.push([ox + 6.5 * bw, oy]);
+    s += pl(pts, 'r') + pts.map((p) => dot(p, 'dotr')).join('');
+    s += tx(ox + 3.5 * bw, 188, '점수(점)', 'tm') + tx(26, 22, '도수(명)', 'tm', 'start');
+    return svg(340, 196, s, '히스토그램과 도수분포다각형');
+  }, '막대 윗변의 가운데를 이은 꺾은선이 도수분포다각형입니다. 양 끝에 도수 0인 계급을 하나씩 더해 닫습니다.'];
+
+  /* ───── 중2 ───── */
+  F.ineqLine = [() => {
+    const X = (v) => 170 + v * 32;
+    let s = '';
+    const axis = (y) => {
+      let a = ln([X(-5), y], [X(5), y]);
+      for (let v = -4; v <= 4; v++) a += ln([X(v), y - 4], [X(v), y + 4]) + tx(X(v), y + 18, v, 'tm');
+      return a;
+    };
+    s += axis(40) + ln([X(2), 40], [X(5), 40], 'b2') + dot([X(2), 40], 'dotb') + tx(170, 14, 'x ≥ 2  (포함: ●)', 'tb');
+    s += axis(110) + ln([X(-5), 110], [X(-1), 110], 'r2') + ci([X(-1), 110], 4.5, 'dot0') + tx(170, 84, 'x < −1  (불포함: ○)', 'tr');
+    return svg(340, 140, s, '수직선 위에서 부등식의 해를 나타낸 모양');
+  }, '≥, ≤는 속이 찬 점(●), >, <는 빈 점(○)으로 경계를 표시합니다.'];
+
+  F.linearGraph = [() => {
+    const pn = plane(150, 124, 30, -3, 3, -3, 4);
+    const { X, Y } = pn;
+    let s = pn.s;
+    s += ln([X(-2), Y(-3)], [X(1.5), Y(4)], 'b');
+    s += dot([X(0), Y(1)], 'dotr') + dot([X(-0.5), Y(0)], 'dotr');
+    s += tx(X(0) - 10, Y(1) - 8, 'y절편 1', 'tr', 'end') + mt(X(-0.5) - 6, Y(0) - 8, ['x절편 −', ['1', '2']], 'tr', 'end');
+    s += pl([[X(0.5), Y(2)], [X(1.5), Y(2)], [X(1.5), Y(4)]], 'g') + tx(X(1) , Y(2) + 14, '1', 'tg') + tx(X(1.5) + 12, Y(3), '2', 'tg');
+    s += tx(X(-2.9), Y(3.6), 'y = 2x + 1', 'tl tb', 'start');
+    return svg(300, 250, s, '일차함수 y=2x+1의 그래프와 기울기, 절편');
+  }, '기울기 2는 x가 1 늘 때 y가 2 늘어난다는 뜻입니다. x절편은 y=0, y절편은 x=0을 대입해 구합니다.'];
+
+  F.intersect = [() => {
+    const pn = plane(46, 190, 32, -1, 6, -3, 5, true);
+    const { X, Y } = pn;
+    let s = pn.s;
+    s += ln([X(-0.5), Y(4.5)], [X(5), Y(-1)], 'b') + ln([X(-0.5), Y(-2.5)], [X(5.5), Y(3.5)], 'r');
+    s += dot([X(3), Y(1)], 'dotr') + tx(X(3), Y(2.5), '(3, 1)', 'tl');
+    s += tx(X(3.7), Y(-1.8), 'x+y=4', 'tb', 'start') + tx(X(3.9), Y(4.1), 'x−y=2', 'tr', 'start');
+    return svg(260, 300, s, '두 일차방정식의 그래프가 만나는 점이 연립방정식의 해');
+  }, '연립방정식의 해는 두 직선의 교점의 좌표입니다. 평행이면 해가 없고, 일치하면 해가 무수히 많습니다.'];
+
+  F.isosceles = [() => {
+    const A = [150, 24], B = [50, 150], C = [250, 150], D = [150, 150];
+    let s = poly([A, B, C], 'k') + ln(A, D, 'd') + rightMark(D, C, A, 9);
+    s += tick(A, B, 1) + tick(A, C, 1) + tick(B, D, 2) + tick(D, C, 2);
+    s += angMark(B, C, A, 24, 'r') + angMark(C, A, B, 24, 'r') + angMark(A, B, D, 20, 'g') + angMark(A, D, C, 20, 'g');
+    s += label(A, 'A', 0, -8) + label(B, 'B', -10, 16) + label(C, 'C', 10, 16) + label(D, 'D', 0, 18);
+    s += tx(100, 130, '∠B', 'tr') + tx(204, 130, '∠C', 'tr');
+    s += tx(150, 184, 'AB = AC  →  ∠B = ∠C,  BD = DC,  AD ⊥ BC', 'tm');
+    return svg(300, 196, s, '이등변삼각형의 밑각과 꼭지각의 이등분선');
+  }, '이등변삼각형의 두 밑각은 같고, 꼭지각의 이등분선은 밑변을 수직이등분합니다.'];
+
+  const norm = (A, B, C) => ({ A, B, C });
+  F.circumcenter = [() => {
+    let A = [120, 30], B = [20, 150], C = [250, 170];
+    const circum = (A, B, C) => {
+      const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
+      const ux = ((A[0] ** 2 + A[1] ** 2) * (B[1] - C[1]) + (B[0] ** 2 + B[1] ** 2) * (C[1] - A[1]) + (C[0] ** 2 + C[1] ** 2) * (A[1] - B[1])) / d;
+      const uy = ((A[0] ** 2 + A[1] ** 2) * (C[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (A[0] - C[0]) + (C[0] ** 2 + C[1] ** 2) * (B[0] - A[0])) / d;
+      return [ux, uy];
+    };
+    let O = circum(A, B, C), r = dist(O, A);
+    const k = 92 / r, T = (p) => [150 + (p[0] - O[0]) * k, 112 + (p[1] - O[1]) * k];
+    A = T(A); B = T(B); C = T(C); O = [150, 112]; r = 92;
+    let s = ci(O, r, 'k thin') + poly([A, B, C], 'k');
+    [[A, B], [B, C], [C, A]].forEach(([p, q]) => { const m = mid(p, q); s += ln(O, m, 'd') + dot(m, 'dotg'); });
+    s += ln(O, A, 'r') + ln(O, B, 'r') + ln(O, C, 'r') + dot(O, 'dotr');
+    s += label(O, 'O', -12, -8, 'tr') + label(A, 'A', 0, -8) + label(B, 'B', -10, 14) + label(C, 'C', 10, 14);
+    s += tx(150, 232, 'OA = OB = OC = R', 'tm');
+    return svg(300, 242, s, '삼각형의 외심과 외접원');
+  }, '외심은 세 변의 수직이등분선의 교점이며, 세 꼭짓점에서 같은 거리에 있습니다. 직각삼각형의 외심은 빗변의 중점입니다.'];
+
+  F.incenter = [() => {
+    const A = [96, 20], B = [24, 176], C = [286, 150];
+    const a = dist(B, C), b = dist(C, A), c = dist(A, B), p = a + b + c;
+    const I = [(a * A[0] + b * B[0] + c * C[0]) / p, (a * A[1] + b * B[1] + c * C[1]) / p];
+    const area = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) / 2, r = area / (p / 2);
+    const foot = (P, Q) => { const u = unit(P, Q), t = (I[0] - P[0]) * u[0] + (I[1] - P[1]) * u[1]; return [P[0] + u[0] * t, P[1] + u[1] * t]; };
+    let s = poly([A, B, C], 'k') + ci(I, R(r), 'fb');
+    [A, B, C].forEach((v) => { s += ln(v, I, 'd'); });
+    [[A, B], [B, C], [C, A]].forEach(([P1, Q1]) => { const f = foot(P1, Q1); s += ln(I, f, 'r') + dot(f, 'dotg'); });
+    s += dot(I, 'dotr') + label(I, 'I', -12, 20, 'tr') + label(A, 'A', 0, -8) + label(B, 'B', -10, 14) + label(C, 'C', 10, 14);
+    s += angMark(B, C, A, 26, 'g') + angMark(B, A, C, 26, 'g');
+    s += tx(160, 212, '세 변까지의 거리가 같다 (= 내접원의 반지름 r)', 'tm');
+    return svg(320, 222, s, '삼각형의 내심과 내접원');
+  }, '내심은 세 내각의 이등분선의 교점이며, 세 변까지의 거리가 같습니다. 삼각형의 넓이 S = ⟦1|2⟧ × r × (세 변의 합)입니다.'];
+
+  F.parallelogram = [() => {
+    const A = [50, 150], B = [230, 150], C = [284, 50], D = [104, 50], O = mid(A, C);
+    let s = poly([A, B, C, D], 'fb') + ln(A, C, 'd') + ln(B, D, 'd');
+    s += tick(A, B, 1) + tick(D, C, 1) + tick(A, D, 2) + tick(B, C, 2);
+    s += tick(A, O, 1, 'r') + tick(O, C, 1, 'r') + tick(B, O, 2, 'r') + tick(O, D, 2, 'r');
+    s += angMark(A, B, D, 20, 'g') + angMark(C, D, B, 20, 'g');
+    s += dot(O, 'dotr') + label(A, 'A', -10, 14) + label(B, 'B', 10, 14) + label(C, 'C', 10, -4) + label(D, 'D', -10, -4) + label(O, 'O', 4, 18, 'tr');
+    s += tx(167, 184, '대변 · 대각의 크기가 각각 같고, 두 대각선은 서로 이등분', 'tm');
+    return svg(334, 196, s, '평행사변형의 성질');
+  }, '평행사변형은 두 쌍의 대변과 대각이 각각 같고, 두 대각선이 서로를 이등분합니다.'];
+
+  F.quadTree = [() => {
+    const bx = (cx, y, t, c = 'fb') => rect(cx - 52, y, 104, 30, c, 6) + tx(cx, y + 20, t, 't');
+    let s = '';
+    const cx = 180;
+    const rows = { trap: [cx, 8], para: [cx, 78], rec: [82, 158], rho: [278, 158], sq: [cx, 232] };
+    const arrow = (a, b, t, dx, anc) => {
+      s += ln(a, b, 'k') + pl([[b[0] - 4, b[1] - 7], [b[0], b[1]], [b[0] + 4, b[1] - 7]], 'k');
+      s += tx((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + 4, t, 'tm', anc);
+    };
+    arrow([cx, 38], [cx, 78], '두 쌍의 대변이 평행', 8, 'start');
+    arrow([160, 108], [100, 158], '한 각이 직각', -6, 'end');
+    arrow([200, 108], [262, 158], '이웃한 두 변이 같다', 6, 'start');
+    arrow([110, 188], [160, 232], '이웃한 두 변이 같다', -4, 'end');
+    arrow([250, 188], [200, 232], '한 각이 직각', 6, 'start');
+    s += bx(...rows.trap, '사다리꼴') + bx(...rows.para, '평행사변형', 'fg') + bx(82, 158, '직사각형') + bx(278, 158, '마름모') + bx(cx, 232, '정사각형', 'fh');
+    return svg(360, 272, s, '사각형의 포함 관계: 사다리꼴, 평행사변형, 직사각형과 마름모, 정사각형');
+  }, '화살표는 조건을 하나 더하면 아래 도형이 된다는 뜻입니다. 정사각형은 직사각형이면서 마름모입니다.'];
+
+  F.similarTri = [() => {
+    const A = [24, 150], B = [124, 150], C = [64, 70];
+    const k = 1.6, A2 = [170, 150], B2 = [170 + 100 * k, 150], C2 = [170 + 40 * k, 150 - 80 * k];
+    let s = poly([A, B, C], 'fb') + poly([A2, B2, C2], 'fg');
+    s += angMark(A, B, C, 14, 'r') + angMark(A2, B2, C2, 14, 'r') + angMark(B, C, A, 14, 'k') + angMark(B2, C2, A2, 14, 'k');
+    s += tx(74, 170, '△ABC', 'tb') + tx(250, 170, '△DEF', 'tg') + tx(170, 188, '대응변의 비 AB : DE = 5 : 8', 'tm');
+    return svg(340, 196, s, '대응각이 같은 두 삼각형은 닮음');
+  }, '두 쌍의 대응각이 같으면(AA) 닮음입니다. 닮음비가 m:n이면 넓이비는 m²:n²입니다.'];
+
+  F.parallelLine = [() => {
+    const A = [150, 20], B = [40, 170], C = [270, 170], t = 0.4;
+    const D = lerp(A, B, t), E = lerp(A, C, t);
+    let s = poly([A, B, C], 'k') + ln(D, E, 'r') + dot(D) + dot(E);
+    s += label(A, 'A', 0, -8) + label(B, 'B', -10, 14) + label(C, 'C', 10, 14) + label(D, 'D', -12, 4) + label(E, 'E', 12, 4);
+    s += tx(150, 198, 'DE ∥ BC  →  AD : AB = AE : AC = DE : BC', 'tm');
+    s += tx(76, 92, '2', 'tb') + tx(46, 130, '3', 'tg') + tx(246, 92, '2', 'tb') + tx(266, 134, '3', 'tg');
+    return svg(310, 206, s, '삼각형과 평행선: 선분의 길이의 비');
+  }, 'DE ∥ BC이면 AD : DB = AE : EC입니다. D, E가 각각 AB, AC의 중점이면 DE ∥ BC이고 DE = ⟦1|2⟧BC(중점연결정리)입니다.'];
+
+  F.centroid = [() => {
+    const A = [150, 20], B = [40, 170], C = [270, 170];
+    const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], M = mid(B, C), N = mid(A, C), L = mid(A, B);
+    let s = poly([A, B, C], 'k') + ln(A, M, 'b') + ln(B, N, 'b') + ln(C, L, 'b');
+    s += dot(G, 'dotr') + dot(M, 'dotg') + dot(N, 'dotg') + dot(L, 'dotg');
+    s += label(G, 'G', 12, -6, 'tr') + label(A, 'A', 0, -8) + label(B, 'B', -10, 14) + label(C, 'C', 10, 14);
+    s += label(M, 'M', 0, 16) + label(N, 'N', 14, -2) + label(L, 'L', -14, -2);
+    s += tx(150, 200, 'AG : GM = 2 : 1 (꼭짓점 쪽이 2)', 'tm');
+    return svg(310, 210, s, '삼각형의 무게중심은 세 중선을 2대 1로 나눈다');
+  }, '무게중심은 세 중선의 교점이고, 각 중선을 꼭짓점 쪽에서 2 : 1로 나눕니다. 세 중선은 삼각형의 넓이를 6등분합니다.'];
+
+  F.rightAltitude = [() => {
+    const B = [40, 170], C = [280, 170], O = [160, 170], A = pt(O[0], O[1], 120, 120), H = [A[0], 170];
+    let s = poly([A, B, C], 'k') + ln(A, H, 'r') + rightMark(A, B, C, 9) + rightMark(H, A, C, 9);
+    s += label(A, 'A', 0, -8) + label(B, 'B', -10, 14) + label(C, 'C', 10, 14) + label(H, 'H', 0, 18);
+    s += tx(160, 206, 'AB² = BH·BC,  AC² = CH·CB,  AH² = HB·HC', 'tm');
+    return svg(320, 216, s, '직각삼각형에서 빗변에 내린 수선');
+  }, '수선을 그으면 △ABC ∽ △HBA ∽ △HAC입니다. 이 닮음에서 위의 세 관계식이 나옵니다.'];
+
+  F.pythagoras = [() => {
+    // 직각삼각형 ABC(∠C = 90°)와 세 변 위의 정사각형
+    const k = 21, a = 3 * k, b = 4 * k, c = 5 * k;       // a = BC(세로), b = CA(가로), c = AB(빗변)
+    const C = [96, 160], A = [C[0] + b, C[1]], B = [C[0], C[1] - a];
+    const nx = (a / c) * c, ny = -(b / c) * c;           // 빗변 바깥쪽 방향 (길이 c)
+    const sqA = [B, C, [C[0] - a, C[1]], [B[0] - a, B[1]]];                     // a² : BC 왼쪽
+    const sqB = [C, A, [A[0], A[1] + b], [C[0], C[1] + b]];                     // b² : CA 아래쪽
+    const sqC = [A, B, [B[0] + nx, B[1] + ny], [A[0] + nx, A[1] + ny]];         // c² : AB 바깥쪽
+    let s = poly(sqA, 'fg') + poly(sqB, 'fb') + poly(sqC, 'fr') + poly([A, B, C], 'fh') + poly([A, B, C], 'k');
+    s += rightMark(C, A, B, 10);
+    const cen = (q) => [q.reduce((t, p) => t + p[0], 0) / 4, q.reduce((t, p) => t + p[1], 0) / 4];
+    const ca = cen(sqA), cb = cen(sqB), cc = cen(sqC);
+    s += tx(ca[0], ca[1] + 5, 'a²', 'tg') + tx(cb[0], cb[1] + 5, 'b²', 'tb') + tx(cc[0], cc[1] + 5, 'c²', 'tr');
+    s += label(A, 'A', 8, 16) + label(B, 'B', -2, -9) + label(C, 'C', 9, 16);
+    s += tx(C[0] + b / 2, C[1] - 6, 'b', 'tb') + tx(C[0] + 7, C[1] - a / 2 + 4, 'a', 'tg', 'start') + tx((A[0] + B[0]) / 2 - 12, (A[1] + B[1]) / 2 - 4, 'c', 'tr', 'end');
+    s += tx(300, 56, '직각삼각형에서', 'tm', 'start') + tx(300, 78, '빗변 c 위의 정사각형 = ', 'tm', 'start');
+    s += tx(300, 98, '두 변 위의 정사각형의 합', 'tm', 'start');
+    s += tx(300, 136, 'a² + b² = c²', 'tl', 'start');
+    s += tx(300, 172, '예) 3² + 4² = 5²', 'tm', 'start') + tx(300, 192, '9 + 16 = 25', 'tm', 'start');
+    return svg(440, 262, s, '직각삼각형의 세 변 위에 정사각형을 그린 피타고라스 정리 그림');
+  }, '직각삼각형에서 빗변 c 위의 정사각형의 넓이는 나머지 두 변 a, b 위의 정사각형의 넓이의 합과 같습니다. 즉 a² + b² = c²입니다.'];
+
+  /* ───── 중3 ───── */
+  F.sqrt2Line = [() => {
+    const x0 = 30, u = 90, y = 140;
+    let s = ln([x0 - 12, y], [330, y]) + pl([[323, y - 5], [331, y], [323, y + 5]]);
+    for (let v = 0; v <= 3; v++) s += ln([x0 + v * u, y - 4], [x0 + v * u, y + 4]) + tx(x0 + v * u, y + 18, v, 'tm');
+    s += rect(x0, y - u, u, u, 'fb') + ln([x0, y], [x0 + u, y - u], 'r');
+    s += `<path class="g" d="M${x0 + u} ${y - u} A${R(u * Math.SQRT2)} ${R(u * Math.SQRT2)} 0 0 1 ${R(x0 + u * Math.SQRT2)} ${y}"/>`;
+    s += dot([x0 + u * Math.SQRT2, y], 'dotr') + tx(x0 + u * Math.SQRT2, y + 34, '√2', 'tr') + tx(x0 + 40, y - 52, '1', 'tm') + tx(x0 + 46, y - 20, '√2', 'tr', 'start');
+    s += tx(250, 60, '가로세로 1인 정사각형의', 'tm') + tx(250, 78, '대각선 길이 = √2', 'tm');
+    return svg(340, 190, s, '한 변이 1인 정사각형의 대각선을 수직선에 옮겨 √2를 나타낸 그림');
+  }, '무리수 √2도 수직선 위의 한 점입니다. 모든 실수는 수직선 위의 점과 일대일로 대응합니다.'];
+
+  F.numberSets = [() => {
+    let s = rect(4, 4, 332, 200, 'k', 12) + tx(18, 24, '실수', 'tl', 'start');
+    s += rect(14, 34, 200, 160, 'fb', 10) + tx(26, 54, '유리수', 'tb', 'start');
+    s += rect(24, 64, 108, 120, 'fg', 8) + tx(36, 82, '정수', 'tg', 'start');
+    s += rect(34, 92, 56, 84, 'fh', 6) + tx(62, 110, '자연수', 't') + tx(62, 134, '1, 2, 3 …', 'tm');
+    s += tx(110, 150, '0', 'tm') + tx(110, 168, '−1, −2…', 'tm');
+    s += mt(176, 112, [['1', '3']], 'tm') + tx(176, 134, '0.5', 'tm') + tx(176, 156, '0.3̇', 'tm');
+    s += rect(224, 34, 100, 160, 'fr', 10) + tx(236, 54, '무리수', 'tr', 'start');
+    s += tx(274, 110, '√2', 'tl') + tx(274, 140, 'π', 'tl') + tx(274, 168, '순환하지 않는', 'tm') + tx(274, 184, '무한소수', 'tm');
+    return svg(340, 212, s, '실수는 유리수와 무리수로 나뉘고 유리수 안에 정수와 자연수가 있다');
+  }, '실수 = 유리수 + 무리수입니다. 유한소수와 순환소수는 유리수, 순환하지 않는 무한소수는 무리수입니다.'];
+
+  F.areaModel = [() => {
+    const a = 74, b = 44, o = [50, 40];
+    let s = rect(o[0], o[1], a, a, 'fb') + rect(o[0] + a, o[1], b, a, 'fg') + rect(o[0], o[1] + a, a, b, 'fg') + rect(o[0] + a, o[1] + a, b, b, 'fh');
+    s += tx(o[0] + a / 2, o[1] + a / 2 + 5, 'a²', 'tl') + tx(o[0] + a + b / 2, o[1] + a / 2 + 4, 'ab', 't') + tx(o[0] + a / 2, o[1] + a + b / 2 + 4, 'ab', 't') + tx(o[0] + a + b / 2, o[1] + a + b / 2 + 5, 'b²', 'tl');
+    s += tx(o[0] + a / 2, o[1] - 10, 'a', 'tm') + tx(o[0] + a + b / 2, o[1] - 10, 'b', 'tm') + tx(o[0] - 12, o[1] + a / 2 + 4, 'a', 'tm') + tx(o[0] - 12, o[1] + a + b / 2 + 4, 'b', 'tm');
+    s += tx(230, 80, '(a + b)²', 'tl', 'start') + tx(230, 108, '= a² + 2ab + b²', 'tl tb', 'start');
+    s += tx(230, 138, '큰 정사각형의 넓이를', 'tm', 'start') + tx(230, 156, '네 조각으로 나눈 것', 'tm', 'start');
+    return svg(380, 200, s, '한 변이 a+b인 정사각형을 네 조각으로 나눈 곱셈공식 그림');
+  }, '넓이로 보면 (a+b)² = a² + 2ab + b²가 한눈에 보입니다. (a−b)²는 2ab를 두 번 뺀 뒤 b²를 한 번 되돌려 구합니다.'];
+
+  F.sinCosTan = [() => {
+    // 직각삼각형: A(왼쪽 아래) · C(오른쪽 아래, 직각) · B(위)
+    const A = [26, 150], Cc = [196, 150], B = [196, 52];
+    let s = poly([A, B, Cc], 'fb') + poly([A, B, Cc], 'k') + rightMark(Cc, A, B, 11);
+    s += angMark(A, Cc, B, 40, 'r') + tx(76, 143, 'A', 'tr');
+    s += label(A, 'A', -8, 18) + label(B, 'B', 6, -9) + label(Cc, 'C', 11, 18);
+    s += tx(100, 88, '빗변', 'tb', 'end') + tx(204, 104, '높이', 'tg', 'start') + tx(111, 172, '밑변', 'tr');
+    s += mt(254, 62, ['sin A = ', ['높이', '빗변']], 'tl', 'start');
+    s += mt(254, 112, ['cos A = ', ['밑변', '빗변']], 'tl', 'start');
+    s += mt(254, 162, ['tan A = ', ['높이', '밑변']], 'tl', 'start');
+    return svg(400, 188, s, '직각삼각형에서 사인, 코사인, 탄젠트의 정의');
+  }, '∠A를 기준으로 높이(마주 보는 변), 밑변(이웃한 변), 빗변을 정하고 비를 구합니다. 삼각형이 닮음이면 비는 같습니다.'];
+
+  F.specialTri = [() => {
+    const u = 70;
+    let s = '';
+    // 45-45-90
+    const a = [20, 140], b = [20 + u, 140], c = [20, 140 - u];
+    s += poly([a, b, c], 'fb') + rightMark(a, b, c, 9) + angMark(b, a, c, 14, 'r');
+    s += tx(a[0] + u / 2, 158, '1', 'tm') + tx(10, 140 - u / 2 + 4, '1', 'tm', 'end') + tx(70, 138 - u / 2 - 6, '√2', 'tm', 'start') + tx(b[0] - 42, b[1] - 6, '45°', 'tr', 'start') + tx(25, 140 - u + 44, '45°', 'tr', 'start');
+    s += tx(70, 14, '직각이등변삼각형', 'tb');
+    // 30-60-90
+    const d = [190, 140], e = [190 + u, 140], f = [190, 140 - u * Math.sqrt(3)];
+    s += poly([d, e, f], 'fg') + rightMark(d, e, f, 9);
+    s += tx(d[0] + u / 2, 158, '1', 'tm') + tx(180, 140 - u * 0.87, '√3', 'tm', 'end') + tx(e[0] - 24, 140 - u * 0.87 - 4, '2', 'tm', 'start');
+    s += tx(e[0] - 26, e[1] - 6, '60°', 'tr') + tx(d[0] + 4, f[1] + 66, '30°', 'tr', 'start');
+    s += tx(245, 14, '30°·60° 직각삼각형', 'tg');
+    return svg(340, 170, s, '특수각 삼각형의 변의 길이의 비');
+  }, '변의 길이의 비는 45°: 1 : 1 : √2, 30°·60°: 1 : √3 : 2입니다. 30°, 45°, 60°의 삼각비는 여기서 나옵니다.'];
+
+  F.circleAngle = [() => {
+    const O = [140, 112], r = 84;
+    const A = pt(O[0], O[1], r, 215), B = pt(O[0], O[1], r, 325), Pp = pt(O[0], O[1], r, 85), Qp = pt(O[0], O[1], r, 150);
+    let s = ci(O, r, 'k') + poly([A, Pp, B], 'k thin') + ln(O, A, 'r') + ln(O, B, 'r') + ln(A, Qp, 'g') + ln(Qp, B, 'g');
+    s += angMark(O, A, B, 22, 'r') + angMark(Pp, A, B, 26, 'b') + angMark(Qp, A, B, 26, 'g');
+    s += dot(O, 'dotr') + label(O, 'O', 12, -6, 'tr') + label(A, 'A', -10, 14) + label(B, 'B', 10, 14) + label(Pp, 'P', 4, -10) + label(Qp, 'Q', -12, -6);
+    s += tx(O[0], O[1] + 52, '2x', 'tr') + tx(Pp[0] + 4, Pp[1] + 46, 'x', 'tb') + tx(Qp[0] + 28, Qp[1] + 36, 'x', 'tg');
+    s += mt(290, 70, ['원주각 = ', ['1', '2'], ' × 중심각'], 'tl', 'start') + tx(290, 96, '같은 호에 대한', 'tm', 'start') + tx(290, 114, '원주각은 모두 같다', 'tm', 'start') + tx(290, 146, '반원의 원주각 = 90°', 'tm', 'start');
+    return svg(470, 220, s, '한 호에 대한 중심각과 원주각');
+  }, '한 호에 대한 원주각은 중심각의 절반이고, 같은 호에 대한 원주각의 크기는 모두 같습니다.'];
+
+  F.tangents = [() => {
+    const O = [100, 100], r = 60, Pp = [260, 100], d = 160, th = Math.acos(r / d) * 180 / Math.PI;
+    const A = pt(O[0], O[1], r, th), B = pt(O[0], O[1], r, -th);
+    let s = ci(O, r, 'k') + ln(Pp, A, 'b') + ln(Pp, B, 'b') + ln(O, A, 'r') + ln(O, B, 'r') + ln(A, B, 'd');
+    s += rightMark(A, O, Pp, 8) + rightMark(B, O, Pp, 8);
+    s += tick(Pp, A, 1, 'b') + tick(Pp, B, 1, 'b');
+    s += dot(O) + label(O, 'O', -8, 16) + label(A, 'A', -4, -9) + label(B, 'B', -4, 17) + label(Pp, 'P', 12, 4);
+    s += tx(160, 210, 'PA = PB,   OA ⊥ PA', 'tl');
+    return svg(320, 220, s, '원 밖의 한 점에서 그은 두 접선의 길이는 같다');
+  }, '접선은 접점을 지나는 반지름에 수직이고, 원 밖의 한 점에서 그은 두 접선의 길이는 같습니다.'];
+
+  F.cyclic = [() => {
+    const O = [130, 106], r = 82;
+    const Aa = pt(O[0], O[1], r, 105), Bb = pt(O[0], O[1], r, 205), Cc = pt(O[0], O[1], r, 285), Dd = pt(O[0], O[1], r, 10);
+    let s = ci(O, r, 'k thin') + poly([Aa, Bb, Cc, Dd], 'fb');
+    s += angMark(Aa, Dd, Bb, 18, 'r') + angMark(Cc, Bb, Dd, 18, 'g');
+    s += label(Aa, 'A', 0, -9) + label(Bb, 'B', -10, 8) + label(Cc, 'C', 6, 18) + label(Dd, 'D', 12, 4);
+    s += tx(Aa[0] + 4, Aa[1] + 38, '∠A', 'tr') + tx(Cc[0] - 8, Cc[1] - 26, '∠C', 'tg');
+    s += tx(300, 70, '∠A + ∠C = 180°', 'tl', 'start') + tx(300, 96, '∠B + ∠D = 180°', 'tl', 'start') + tx(300, 128, '마주 보는 두 각의 합이', 'tm', 'start') + tx(300, 146, '180°이면 원에 내접한다', 'tm', 'start');
+    return svg(470, 214, s, '원에 내접하는 사각형의 마주 보는 두 각의 합은 180도');
+  }, '원에 내접하는 사각형의 대각의 크기의 합은 180°이고, 한 외각은 그 내대각의 크기와 같습니다.'];
+
+  F.tangentChord = [() => {
+    const O = [130, 106], r = 80, T = pt(O[0], O[1], r, 270), Aa = pt(O[0], O[1], r, 20), Pp = pt(O[0], O[1], r, 130);
+    let s = ci(O, r, 'k thin') + ln([T[0] - 100, T[1]], [T[0] + 120, T[1]], 'b') + ln(T, Aa, 'r') + ln(Pp, T, 'g') + ln(Pp, Aa, 'g');
+    s += angMark(T, [T[0] + 60, T[1]], Aa, 28, 'r') + angMark(Pp, T, Aa, 24, 'g');
+    s += dot(T) + label(T, 'T', 0, 18) + label(Aa, 'A', 12, 0) + label(Pp, 'P', -12, -4);
+    s += tx(T[0] + 50, T[1] - 14, 'x', 'tr') + tx(Pp[0] + 30, Pp[1] + 34, 'x', 'tg');
+    s += tx(300, 70, '접선과 현이 이루는 각', 'tm', 'start') + tx(300, 94, '= 그 각 안에 있는 호의', 'tm', 'start') + tx(300, 112, '원주각', 'tm', 'start');
+    return svg(470, 214, s, '접선과 현이 이루는 각은 그 호에 대한 원주각과 같다');
+  }, '접선과 현이 이루는 각의 크기는 그 각 안에 있는 호에 대한 원주각의 크기와 같습니다.'];
+
+  F.scatter = [() => {
+    const rnd = (() => { let s = 7; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); })();
+    const panel = (ox, f, name, c) => {
+      let s = ln([ox, 110], [ox + 96, 110]) + ln([ox, 110], [ox, 14]);
+      for (let i = 0; i < 12; i++) {
+        const x = 8 + (i / 11) * 78, y = f(i / 11) + (rnd() - 0.5) * 22;
+        s += ci([ox + x, 110 - Math.max(8, Math.min(92, y))], 3.2, c);
+      }
+      return s + tx(ox + 48, 132, name, 'tm');
+    };
+    let s = panel(14, (t) => 14 + t * 70, '양의 상관관계', 'dotb') + panel(124, (t) => 84 - t * 70, '음의 상관관계', 'dotr') + panel(234, () => 48, '상관관계 없음', 'dotg');
+    return svg(340, 142, s, '산점도로 본 양의 상관관계, 음의 상관관계, 상관관계 없음');
+  }, '점들이 오른쪽 위로 모이면 양의 상관관계, 오른쪽 아래로 모이면 음의 상관관계, 뚜렷한 방향이 없으면 상관관계가 없습니다.'];
+
+  window.FIGS = F;
+})();
+
+</script>
+<script>
+/* 1교시 · 중학교 1학년 */
+window.UNITS = window.UNITS || [];
+
+window.UNITS.push(
+  {
+    id: 'u1-1', s: 1, no: '1-1', title: '소인수분해', figs: ['factorTree'],
+    items: [
+      ['d', `**소수**는 1보다 큰 자연수 중 약수가 1과 자기 자신뿐인 수, **합성수**는 약수가 3개 이상인 수입니다. 1은 소수도 합성수도 아니고, 2는 유일한 짝수 소수입니다.`],
+      ['d', `**거듭제곱** a^{n}에서 a는 밑, n은 지수입니다. **소인수분해**는 자연수를 소인수(소수인 약수)의 곱으로 나타내는 것입니다.`],
+      ['p', `소인수분해한 결과는 곱하는 순서를 무시하면 오직 한 가지입니다.`],
+      ['f', `N = a^{p} × b^{q} × c^{r} (a, b, c는 서로 다른 소수)이면 약수의 개수는 (p+1)(q+1)(r+1)개입니다.`],
+      ['d', `**서로소**: 최대공약수가 1인 두 자연수. 예) 8과 15`],
+      ['f', `최대공약수는 공통인 소인수의 지수 중 **작은 쪽**, 최소공배수는 모든 소인수의 지수 중 **큰 쪽**을 골라 곱합니다.`],
+      ['f', `두 자연수 A, B에서 A × B = (최대공약수) × (최소공배수)`],
+      ['e', `108 = 2^{2} × 3^{3}이므로 약수의 개수는 (2+1)(3+1) = 12개`],
+      ['w', `1은 소수가 아닙니다. 지수를 빠뜨리거나 ‘2×2×3’을 ‘2×3’으로 줄이지 않도록 합니다.`],
+    ],
+  },
+  {
+    id: 'u1-2', s: 1, no: '1-2', title: '정수와 유리수', figs: ['absLine'],
+    items: [
+      ['d', `**정수** = 양의 정수(자연수), 0, 음의 정수. **유리수** = (정수) ÷ (0이 아닌 정수) 꼴로 나타낼 수 있는 수. 정수가 아닌 유리수는 유한소수 또는 순환소수입니다.`],
+      ['d', `**절댓값** |a|는 수직선에서 원점과 a 사이의 거리입니다. a ≥ 0이면 |a| = a, a < 0이면 |a| = −a.`],
+      ['p', `수직선에서 오른쪽에 있을수록 큽니다. 양수 > 0 > 음수이고, 음수끼리는 절댓값이 클수록 작습니다.`],
+      ['p', `**덧셈**: 부호가 같으면 절댓값의 합에 공통 부호, 다르면 절댓값의 차에 절댓값이 큰 쪽의 부호를 붙입니다. 교환법칙 a+b = b+a, 결합법칙 (a+b)+c = a+(b+c)가 성립합니다.`],
+      ['p', `**뺄셈**: a − b = a + (−b). 빼는 수의 부호를 바꿔 더합니다.`],
+      ['p', `**곱셈**: 부호가 같으면 +, 다르면 −, 절댓값은 곱합니다. 음수가 짝수 개이면 +, 홀수 개이면 −입니다. 교환·결합법칙과 분배법칙 a(b+c) = ab+ac가 성립합니다.`],
+      ['p', `**나눗셈**: 나누는 수의 역수를 곱합니다. 곱해서 1이 되는 두 수가 서로 역수이고, 0의 역수는 없습니다.`],
+      ['f', `혼합 계산 순서: 거듭제곱 → 괄호 → 곱셈·나눗셈 → 덧셈·뺄셈`],
+      ['w', `(−2)^{2} = 4이지만 −2^{2} = −4입니다. (−1)^{n}은 n이 짝수면 1, 홀수면 −1입니다.`],
+    ],
+  },
+  {
+    id: 'u1-3', s: 1, no: '1-3', title: '문자와 식',
+    items: [
+      ['d', `**곱셈 기호 생략**: a×b = ab, 1×a = a, (−1)×a = −a, a×a = a^{2}. 수는 문자 앞에 씁니다. **나눗셈**은 분수로 씁니다: a÷b = ⟦a|b⟧.`],
+      ['d', `**식의 값**: 문자에 수를 대입해 계산한 결과. 음수를 대입할 때는 반드시 괄호를 씁니다.`],
+      ['d', `**항**: 덧셈으로 이어진 각 부분. **상수항**: 문자가 없는 항. **계수**: 문자 앞의 수. **차수**: 곱해진 문자의 개수. **다항식**: 항의 합. **단항식**: 항이 하나인 다항식.`],
+      ['d', `**일차식**: 차수가 1인 다항식. **동류항**: 문자와 차수가 같은 항.`],
+      ['p', `동류항끼리는 계수끼리 더하거나 빼서 간단히 합니다. 2x + 5x = 7x`],
+      ['p', `(일차식) × (수), (일차식) ÷ (수)는 분배법칙으로 계산합니다. 나눗셈은 역수를 곱합니다.`],
+      ['w', `빼는 일차식에는 괄호를 씌우고 모든 항의 부호를 바꿉니다. −(2x − 3) = −2x + 3`],
+    ],
+  },
+  {
+    id: 'u1-4', s: 1, no: '1-4', title: '일차방정식', figs: ['balance'],
+    items: [
+      ['d', `**방정식**: 미지수의 값에 따라 참이 되기도 하고 거짓이 되기도 하는 등식. 참이 되게 하는 값이 **해(근)**. **항등식**: 미지수에 어떤 값을 넣어도 항상 참인 등식.`],
+      ['p', `**등식의 성질**: 양변에 같은 수를 더하거나 빼도, 같은 수를 곱하거나 0이 아닌 같은 수로 나누어도 등식은 성립합니다.`],
+      ['d', `**이항**: 등식의 한 변의 항을 부호를 바꿔 다른 변으로 옮기는 것.`],
+      ['d', `**일차방정식**: 모든 항을 좌변으로 옮겨 정리했을 때 ax + b = 0 (a ≠ 0) 꼴이 되는 방정식.`],
+      ['f', `풀이 순서: 괄호 풀기 → 계수가 소수·분수이면 양변에 10의 거듭제곱이나 분모의 최소공배수를 곱해 정수로 → 이항해 ax = b → 양변을 a로 나누기`],
+      ['f', `활용: 구하는 것을 x로 놓고 식을 세워 풀고, 해가 문제의 뜻에 맞는지 확인합니다. 거리 = 속력 × 시간, 일의 양 = 하루 일의 양 × 일수`],
+      ['w', `해를 구한 뒤 ‘사람 수는 자연수’ 같은 조건을 반드시 확인합니다.`],
+    ],
+  },
+  {
+    id: 'u1-5', s: 1, no: '1-5', title: '좌표평면과 그래프', figs: ['quadrants', 'proportion'],
+    items: [
+      ['d', `**좌표평면**: x축과 y축이 원점 O에서 수직으로 만나는 평면. 점의 위치는 **순서쌍** (x좌표, y좌표)로 나타냅니다.`],
+      ['d', `**사분면**: 오른쪽 위가 제1사분면, 시계 반대 방향으로 제2, 제3, 제4사분면. 축 위의 점은 어느 사분면에도 속하지 않습니다.`],
+      ['p', `점 (a, b)의 대칭점: x축 대칭 (a, −b), y축 대칭 (−a, b), 원점 대칭 (−a, −b)`],
+      ['d', `**함수**: 변수 x의 값이 정해지면 y의 값이 오직 하나로 정해지는 관계. y = f(x)로 쓰고, x에 대응하는 값 f(x)가 **함숫값**입니다.`],
+      ['d', `**정비례** y = ax (a ≠ 0): x가 2배, 3배 되면 y도 2배, 3배. 그래프는 원점을 지나는 직선이고, a > 0이면 오른쪽 위, a < 0이면 오른쪽 아래로 향합니다. |a|가 클수록 y축에 가깝습니다.`],
+      ['d', `**반비례** y = ⟦a|x⟧ (a ≠ 0): x가 2배, 3배 되면 y는 ½, ⅓배. xy = a(일정). 그래프는 원점을 지나지 않는 한 쌍의 곡선이고, a > 0이면 제1·3사분면, a < 0이면 제2·4사분면에 있습니다. |a|가 클수록 원점에서 멉니다.`],
+      ['w', `반비례 그래프는 x축, y축과 만나지 않습니다. x = 0일 때 y가 정해지지 않기 때문입니다.`],
+    ],
+  },
+  {
+    id: 'u1-6', s: 1, no: '1-6', title: '기본 도형', figs: ['vertical', 'parallelCorr', 'parallelAlt'],
+    items: [
+      ['d', `점이 움직이면 선, 선이 움직이면 면. **직선 AB**는 양쪽으로 끝없이, **반직선 AB**는 A에서 B쪽으로 끝없이, **선분 AB**는 A에서 B까지입니다. 반직선 AB와 BA는 다릅니다.`],
+      ['d', `두 점 사이의 거리는 두 점을 잇는 선분의 길이. 선분 AB의 **중점** M은 AM = MB = ½AB인 점.`],
+      ['d', `**각**: 예각(0°보다 크고 90°보다 작음), 직각(90°), 둔각(90°보다 크고 180°보다 작음), 평각(180°)`],
+      ['p', `**맞꼭지각**(두 직선이 만날 때 마주 보는 각)의 크기는 같습니다.`],
+      ['d', `**수직이등분선**: 선분의 중점을 지나며 그 선분과 수직인 직선. **점과 직선 사이의 거리**: 점에서 직선에 내린 수선의 발까지의 길이.`],
+      ['d', `**위치 관계** — 평면에서 두 직선: 한 점에서 만남, 일치, 평행. 공간에서 두 직선은 여기에 **꼬인 위치**(만나지도 평행하지도 않음)가 더해집니다. 직선과 평면: 한 점에서 만남, 포함, 평행. 두 평면: 교선에서 만남, 일치, 평행.`],
+      ['d', `**동위각**: 한 직선이 다른 두 직선과 만날 때 같은 위치의 각. **엇각**: 엇갈린 위치의 각.`],
+      ['p', `두 직선이 평행하면 동위각과 엇각의 크기가 같습니다. 거꾸로 동위각 또는 엇각의 크기가 같으면 두 직선은 평행합니다.`],
+      ['w', `엇각이 같은 것은 ‘평행할 때’만 성립합니다. 평행하지 않은 두 직선의 동위각은 같지 않습니다.`],
+    ],
+  },
+  {
+    id: 'u1-7', s: 1, no: '1-7', title: '작도와 합동', figs: ['bisector', 'congruence'],
+    items: [
+      ['d', `**작도**: 눈금 없는 자와 컴퍼스만으로 도형을 그리는 것. 자는 선을 긋거나 연장할 때, 컴퍼스는 원과 호를 그리거나 길이를 옮길 때 씁니다.`],
+      ['d', `기본 작도: ① 길이가 같은 선분 ② 크기가 같은 각 ③ 수직이등분선(수선) ④ 각의 이등분선 ⑤ 평행선(동위각을 이용)`],
+      ['p', `삼각형이 하나로 결정되는 조건: ① 세 변의 길이 (가장 긴 변 < 나머지 두 변의 합) ② 두 변의 길이와 그 끼인각 ③ 한 변의 길이와 그 양 끝각`],
+      ['d', `**합동**: 모양과 크기가 같아 완전히 포개어지는 두 도형. 기호 ≡. 대응변의 길이와 대응각의 크기가 각각 같습니다.`],
+      ['f', `삼각형의 합동 조건: ① SSS (세 변이 각각 같다) ② SAS (두 변과 그 끼인각이 같다) ③ ASA (한 변과 그 양 끝각이 같다)`],
+      ['w', `SSA(두 변과 끼인각이 아닌 각)는 합동 조건이 아닙니다. 삼각형을 작도할 때 ‘두 각의 합 < 180°’ 조건도 확인합니다.`],
+    ],
+  },
+  {
+    id: 'u1-8', s: 1, no: '1-8', title: '평면도형', figs: ['polygonSum', 'sector'],
+    items: [
+      ['d', `**다각형**: 3개 이상의 선분으로 둘러싸인 평면도형. 내각의 크기가 모두 같고 변의 길이가 모두 같으면 **정다각형**.`],
+      ['p', `삼각형의 내각의 합은 180°. 삼각형의 한 외각의 크기는 이웃하지 않는 두 내각의 크기의 합과 같습니다.`],
+      ['f', `n각형: 한 꼭짓점에서 그을 수 있는 대각선은 (n−3)개, 대각선의 총 개수는 ⟦n(n−3)|2⟧개`],
+      ['f', `n각형의 내각의 합 = 180° × (n−2), 외각의 합 = 360° (n에 관계없이 일정). 정n각형의 한 내각 = ⟦180°×(n−2)|n⟧, 한 외각 = ⟦360°|n⟧`],
+      ['d', `**원**에서 호 AB, 현 CD, 할선(원과 두 점에서 만나는 직선), 중심각, **부채꼴**(호와 두 반지름), **활꼴**(호와 현)`],
+      ['p', `한 원에서 중심각의 크기가 같으면 호의 길이와 부채꼴의 넓이도 같고, 호의 길이와 부채꼴의 넓이는 중심각의 크기에 정비례합니다.`],
+      ['w', `현의 길이는 중심각의 크기에 정비례하지 않습니다. 같은 두 점을 잇는 현은 호보다 항상 짧습니다.`],
+      ['f', `원의 둘레 l = 2πr, 넓이 S = πr². 중심각 x°인 부채꼴의 호의 길이 l = 2πr × ⟦x|360⟧, 넓이 S = πr² × ⟦x|360⟧ = ½rl`],
+    ],
+  },
+  {
+    id: 'u1-9', s: 1, no: '1-9', title: '입체도형', figs: ['platonic', 'solids'],
+    items: [
+      ['d', `**다면체**: 다각형인 면으로만 둘러싸인 입체도형. 면의 개수로 사면체, 오면체, 육면체… 각기둥, 각뿔, 각뿔대 등이 있습니다.`],
+      ['p', `각기둥: 두 밑면은 평행하고 합동, 옆면은 직사각형. 각뿔: 옆면은 삼각형. 각뿔대: 옆면은 사다리꼴. n각기둥은 면 n+2, 꼭짓점 2n, 모서리 3n개. n각뿔은 면 n+1, 꼭짓점 n+1, 모서리 2n개.`],
+      ['d', `**정다면체**: 모든 면이 합동인 정다각형이고, 각 꼭짓점에 모인 면의 개수가 같은 다면체. 다음 **5가지뿐**입니다.`],
+      ['t', { h: ['정다면체', '면의 모양', '한 꼭짓점의 면 수', '면', '꼭짓점', '모서리'], r: [['정사면체', '정삼각형', '3', '4', '4', '6'], ['정육면체', '정사각형', '3', '6', '8', '12'], ['정팔면체', '정삼각형', '4', '8', '6', '12'], ['정십이면체', '정오각형', '3', '12', '20', '30'], ['정이십면체', '정삼각형', '5', '20', '12', '30']] }],
+      ['p', `**오일러 공식**(참고): 볼록한 다면체에서 (꼭짓점 수) − (모서리 수) + (면의 수) = 2`],
+      ['d', `**회전체**: 평면도형을 한 직선(회전축)을 축으로 회전시켜 얻은 입체. 원기둥, 원뿔, 원뿔대, 구. 회전축에 수직인 평면으로 자른 단면은 항상 원, 회전축을 포함하는 평면으로 자른 단면은 회전축에 대해 선대칭입니다.`],
+      ['f', `기둥: 겉넓이 = (밑넓이)×2 + (옆넓이), 부피 V = (밑넓이) × (높이). 원기둥은 S = 2πr² + 2πrh, V = πr²h`],
+      ['f', `뿔: 겉넓이 = (밑넓이) + (옆넓이), 부피 V = ⅓ × (밑넓이) × (높이). 원뿔은 S = πr² + πrl (l은 모선), V = ⅓πr²h. 뿔대의 부피는 큰 뿔 − 작은 뿔`],
+      ['f', `구(반지름 r): 겉넓이 S = 4πr², 부피 V = ⁴⁄₃πr³`],
+    ],
+  },
+  {
+    id: 'u1-10', s: 1, no: '1-10', title: '자료의 정리와 해석', figs: ['histogram'],
+    items: [
+      ['d', `**변량**: 자료를 수량으로 나타낸 것. **계급**: 변량을 나눈 구간. **계급의 크기**: 구간의 너비. **도수**: 각 계급에 속한 자료의 수. **계급값**: 계급의 가운데 값 = ⟦(양 끝 값의 합)|2⟧`],
+      ['d', `**줄기와 잎 그림**: 줄기(앞 자리)와 잎(뒷 자리)으로 자료를 나눠 쓴 그림. 잎은 작은 값부터 쓰고 같은 값도 반복해 씁니다.`],
+      ['d', `**도수분포표**: 계급별 도수를 나타낸 표. 계급의 크기는 모두 같게 하고, 도수의 총합은 자료의 총 개수와 같습니다.`],
+      ['p', `**히스토그램** 직사각형의 넓이의 합 = (계급의 크기) × (도수의 총합). **도수분포다각형**은 양 끝에 도수가 0인 계급을 하나씩 더해 꼭짓점을 이은 것이며 넓이가 히스토그램과 같습니다.`],
+      ['f', `**상대도수** = ⟦(그 계급의 도수)|(도수의 총합)⟧. 상대도수의 총합은 항상 1이고, 도수 = (도수의 총합) × (상대도수)`],
+      ['p', `전체 도수가 다른 두 집단을 비교할 때는 도수 대신 상대도수를 씁니다.`],
+      ['w', `도수분포표만으로는 개별 자료의 값을 알 수 없습니다. 계급값으로 어림해 계산합니다.`],
+    ],
+  }
+);
+
+
+</script>
+<script>
+/* 2교시 · 중학교 2학년 */
+window.UNITS.push(
+  {
+    id: 'u2-1', s: 2, no: '2-1', title: '유리수와 순환소수',
+    items: [
+      ['d', `**유한소수**: 소수점 아래에서 0이 아닌 숫자가 유한개인 소수. **순환소수**: 소수점 아래 어느 자리부터 일정한 숫자의 배열이 끝없이 되풀이되는 소수. 되풀이되는 부분이 **순환마디**이며 0.333… = 0.3̇처럼 첫 숫자와 끝 숫자 위에 점을 찍어 나타냅니다.`],
+      ['f', `기약분수의 분모를 소인수분해했을 때 소인수가 **2나 5뿐**이면 유한소수, 그 외의 소인수가 있으면 순환소수입니다. 반드시 기약분수로 고친 뒤 판단합니다. (예: ⟦3|12⟧ = ⟦1|4⟧ → 유한소수)`],
+      ['f', `**순환소수 → 분수**: x로 놓고 10의 거듭제곱을 곱해 소수점 아래를 같게 만든 뒤 빼서 없앱니다. x = 0.3535…이면 100x − x = 35, x = ⟦35|99⟧. x = 0.1222…이면 100x − 10x = 11, x = ⟦11|90⟧.`],
+      ['p', `분모: 순환마디의 숫자 개수만큼 9, 그 뒤에 순환하지 않는 소수 자리 수만큼 0. 분자: (전체 수) − (순환하지 않는 부분의 수).`],
+      ['p', `유한소수와 순환소수는 모두 유리수입니다. 순환하지 않는 무한소수는 유리수가 아닙니다(3학년의 무리수). 0.999… = 1`],
+    ],
+  },
+  {
+    id: 'u2-2', s: 2, no: '2-2', title: '식의 계산',
+    items: [
+      ['f', `**지수법칙** (m, n은 자연수): a^{m} × a^{n} = a^{m+n}  /  (a^{m})^{n} = a^{mn}  /  (ab)^{n} = a^{n}b^{n}  /  (⟦a|b⟧)^{n} = ⟦a^{n}|b^{n}⟧`],
+      ['f', `a^{m} ÷ a^{n} = a^{m−n} (m > n), 1 (m = n), ⟦1|a^{n−m}⟧ (m < n)  (a ≠ 0)`],
+      ['p', `단항식의 곱셈은 계수끼리, 문자끼리 곱합니다. 나눗셈은 나누는 식의 역수를 곱하거나 분수로 고쳐 약분합니다. 혼합 계산은 지수 → 곱셈·나눗셈(앞에서부터)의 순서입니다.`],
+      ['p', `다항식의 덧셈·뺄셈은 동류항끼리 모읍니다. 빼는 식에는 괄호를 씌우고 부호를 모두 바꿉니다. **이차식**은 차수가 2인 다항식입니다.`],
+      ['f', `(단항식)×(다항식)은 분배법칙 a(b+c) = ab + ac. (다항식)÷(단항식)은 역수를 곱하거나 각 항을 나눕니다.`],
+      ['f', `**등식의 변형**: 한 문자로 풀기 위해 이항하고 정리합니다. 3x + y = 6 → y = 6 − 3x`],
+      ['w', `(a^{2})^{3} = a^{6}이지만 a^{2} × a^{3} = a^{5}입니다. −a^{2} ≠ (−a)^{2}. 지수를 더할지 곱할지 구별하세요.`],
+    ],
+  },
+  {
+    id: 'u2-3', s: 2, no: '2-3', title: '일차부등식', figs: ['ineqLine'],
+    items: [
+      ['d', `**부등식**: 부등호 >, <, ≥, ≤로 수나 식의 대소를 나타낸 식. 부등식을 참이 되게 하는 미지수의 값이 **해**. 해를 모두 구하는 것이 부등식을 푼다는 뜻입니다.`],
+      ['p', `**부등식의 성질** (a < b일 때): ① a+c < b+c, a−c < b−c ② c > 0이면 ac < bc, ⟦a|c⟧ < ⟦b|c⟧ ③ c < 0이면 ac > bc, ⟦a|c⟧ > ⟦b|c⟧ (**부등호 방향이 바뀝니다**)`],
+      ['d', `**일차부등식**: 모든 항을 좌변으로 옮겨 정리했을 때 ax+b > 0, ax+b < 0, ax+b ≥ 0, ax+b ≤ 0 (a ≠ 0) 꼴이 되는 부등식.`],
+      ['f', `풀이: 괄호·분모 정리 → 이항해서 ax > b 꼴로 → 양변을 a로 나눔. a < 0이면 부등호의 방향을 바꿉니다. 해는 수직선에 나타냅니다.`],
+      ['n', `‘이상·이하’는 ≥, ≤. ‘초과·미만’은 >, <. 활용 문제는 구하려는 것을 x로 놓고 조건을 부등식으로 옮긴 뒤 해의 범위에서 문제에 맞는 값을 고릅니다.`],
+      ['w', `음수로 곱하거나 나눌 때 부등호를 바꾸는 것을 가장 많이 놓칩니다. 양변에 −1을 곱할 때도 마찬가지입니다.`],
+    ],
+  },
+  {
+    id: 'u2-4', s: 2, no: '2-4', title: '연립일차방정식',
+    items: [
+      ['d', `**미지수가 2개인 일차방정식**: ax + by + c = 0 (a, b는 모두 0이 아님). 해는 순서쌍 (x, y)이며 무수히 많습니다.`],
+      ['d', `**연립방정식**: 두 방정식을 한 쌍으로 묶은 것. 두 방정식을 **동시에** 만족하는 순서쌍이 해입니다.`],
+      ['f', `**가감법**: 한 미지수의 계수의 절댓값을 같게 만든 뒤 두 식을 더하거나 빼서 한 미지수를 없앱니다. **대입법**: 한 식을 x = …, y = … 꼴로 정리해 다른 식에 대입합니다.`],
+      ['p', `해의 개수: 일반적으로 한 쌍. 두 식이 사실상 같으면 해가 무수히 많고, x, y의 계수는 같은데 상수항이 다르면 해가 없습니다. (그래프로 보면 일치하는 직선, 평행한 직선입니다.)`],
+      ['f', `활용: 미지수 2개를 정하고 식 2개를 세웁니다. 거리 = 속력 × 시간, 소금의 양 = 소금물의 양 × ⟦농도|100⟧, 일의 양, 나이·개수 문제가 대표적입니다.`],
+      ['w', `분수·소수가 있으면 먼저 정수로 고칩니다. 구한 해가 자연수 같은 문제의 조건에 맞는지 확인하세요.`],
+    ],
+  },
+  {
+    id: 'u2-5', s: 2, no: '2-5', title: '일차함수와 그 그래프', figs: ['linearGraph', 'intersect'],
+    items: [
+      ['d', `**일차함수**: y = ax + b (a ≠ 0, a, b는 상수) 꼴로 나타나는 함수. y = ax의 그래프를 y축 방향으로 b만큼 평행이동한 것이 y = ax + b의 그래프입니다.`],
+      ['f', `**기울기** = ⟦(y의 증가량)|(x의 증가량)⟧ = a. 두 점 (x₁, y₁), (x₂, y₂)를 지나는 직선의 기울기는 ⟦y₂−y₁|x₂−x₁⟧입니다.`],
+      ['f', `**x절편**은 y = 0을 대입한 x의 값 = −⟦b|a⟧, **y절편**은 x = 0을 대입한 y의 값 = b`],
+      ['p', `a > 0이면 오른쪽 위로 향하는 직선(x가 늘면 y도 늘어남), a < 0이면 오른쪽 아래로 향합니다. |a|가 클수록 y축에 가깝습니다. 기울기가 같고 y절편이 다르면 평행, 모두 같으면 일치합니다.`],
+      ['f', `**식 구하기**: 기울기 a와 한 점 (p, q) → y − q = a(x − p). 두 점 → 기울기를 먼저 구함. 기울기와 y절편 → y = ax + b. x절편 m, y절편 n → y = −⟦n|m⟧x + n`],
+      ['d', `**일차함수와 일차방정식**: ax + by + c = 0 (b ≠ 0)은 y = −⟦a|b⟧x − ⟦c|b⟧로 고칠 수 있는 직선입니다. x = p는 y축에 평행한 직선, y = q는 x축에 평행한 직선입니다.`],
+      ['p', `**연립방정식의 해 = 두 일차방정식의 그래프(직선)의 교점의 좌표.** 한 점에서 만나면 해가 한 쌍, 평행이면 해가 없고, 일치하면 해가 무수히 많습니다.`],
+      ['w', `기울기를 구할 때 분모와 분자의 순서를 바꾸지 마세요. x절편은 ‘y = 0’을 대입합니다.`],
+    ],
+  },
+  {
+    id: 'u2-6', s: 2, no: '2-6', title: '삼각형의 성질', figs: ['isosceles', 'circumcenter', 'incenter'],
+    items: [
+      ['d', `**이등변삼각형**: 두 변의 길이가 같은 삼각형. 같은 두 변이 이루는 각이 **꼭지각**, 나머지 두 각이 **밑각**.`],
+      ['p', `이등변삼각형의 두 밑각의 크기는 같습니다. 꼭지각의 이등분선은 밑변을 **수직이등분**합니다. 거꾸로 두 내각의 크기가 같은 삼각형은 이등변삼각형입니다.`],
+      ['f', `**직각삼각형의 합동 조건**: ① RHA (빗변의 길이와 한 예각의 크기가 같다) ② RHS (빗변의 길이와 다른 한 변의 길이가 같다)`],
+      ['p', `**각의 이등분선**: 이등분선 위의 점에서 각의 두 변까지의 거리는 같습니다. 거꾸로 두 변에서 같은 거리에 있는 점은 그 각의 이등분선 위에 있습니다.`],
+      ['d', `**외심**: 삼각형의 세 변의 수직이등분선의 교점 O. 세 꼭짓점을 지나는 **외접원**의 중심입니다.`],
+      ['p', `외심에서 세 꼭짓점까지의 거리는 모두 같습니다(= 외접원의 반지름 R). 예각삼각형은 외심이 삼각형 안, 직각삼각형은 **빗변의 중점**, 둔각삼각형은 삼각형 밖에 있습니다. 또한 ∠BOC = 2∠A.`],
+      ['d', `**내심**: 삼각형의 세 내각의 이등분선의 교점 I. **내접원**의 중심이며 항상 삼각형 안에 있습니다.`],
+      ['p', `내심에서 세 변까지의 거리는 모두 같습니다(= 내접원의 반지름 r). ∠BIC = 90° + ½∠A.`],
+      ['f', `삼각형의 넓이 S = ½ × r × (세 변의 길이의 합). 직각삼각형(빗변 c)의 내접원의 반지름 r = ⟦a+b−c|2⟧`],
+      ['w', `외심은 ‘변의 수직이등분선’, 내심은 ‘각의 이등분선’. 이름은 외접원과 내접원이므로 역할을 연결해서 기억하세요.`],
+    ],
+  },
+  {
+    id: 'u2-7', s: 2, no: '2-7', title: '사각형의 성질', figs: ['parallelogram', 'quadTree'],
+    items: [
+      ['d', `**평행사변형**: 두 쌍의 대변이 각각 평행한 사각형.`],
+      ['p', `평행사변형의 성질: ① 두 쌍의 대변의 길이가 각각 같다 ② 두 쌍의 대각의 크기가 각각 같다 ③ 두 대각선은 서로를 이등분한다`],
+      ['f', `**평행사변형이 되는 조건**: ① 두 쌍의 대변이 각각 평행 ② 두 쌍의 대변의 길이가 각각 같다 ③ 두 쌍의 대각의 크기가 각각 같다 ④ 두 대각선이 서로를 이등분 ⑤ **한 쌍의 대변이 평행하고 그 길이가 같다**`],
+      ['d', `**직사각형**: 네 각이 모두 직각. 두 대각선의 길이가 같고 서로를 이등분. **마름모**: 네 변의 길이가 모두 같음. 두 대각선이 서로를 **수직이등분**. **정사각형**: 네 변의 길이가 같고 네 각이 모두 직각. 두 대각선의 길이가 같고 서로를 수직이등분.`],
+      ['d', `**사다리꼴**: 한 쌍의 대변이 평행. **등변사다리꼴**: 밑각의 크기가 같은 사다리꼴. 평행하지 않은 한 쌍의 대변의 길이가 같고, 두 대각선의 길이가 같습니다.`],
+      ['f', `평행사변형 → 직사각형: 한 내각이 직각 또는 두 대각선의 길이가 같다. 평행사변형 → 마름모: 이웃한 두 변의 길이가 같다 또는 두 대각선이 수직. 직사각형이면서 마름모이면 정사각형.`],
+      ['p', `**평행선과 넓이**: 평행한 두 직선 사이에서 밑변이 같은 삼각형들의 넓이는 모두 같습니다. 대각선은 평행사변형의 넓이를 이등분합니다.`],
+    ],
+  },
+  {
+    id: 'u2-8', s: 2, no: '2-8', title: '도형의 닮음', figs: ['similarTri', 'parallelLine', 'centroid', 'rightAltitude'],
+    items: [
+      ['d', `**닮음**: 한 도형을 일정한 비율로 확대하거나 축소한 도형과 합동일 때 두 도형은 닮음. 기호 ∽. 대응변의 길이의 비는 모두 같고(**닮음비**) 대응각의 크기는 같습니다.`],
+      ['f', `닮음비가 m : n이면 둘레의 비는 m : n, **넓이의 비는 m² : n²**. 입체도형은 겉넓이의 비 m² : n², **부피의 비 m³ : n³**.`],
+      ['f', `**삼각형의 닮음 조건**: ① SSS (세 쌍의 대응변의 길이의 비가 같다) ② SAS (두 쌍의 대응변의 길이의 비가 같고 그 끼인각이 같다) ③ AA (두 쌍의 대응각의 크기가 각각 같다)`],
+      ['p', `**직각삼각형의 닮음**: ∠A = 90°인 △ABC에서 꼭짓점 A에서 빗변 BC에 수선 AH를 그으면 △ABC ∽ △HBA ∽ △HAC. 그래서 AB² = BH × BC, AC² = CH × CB, AH² = HB × HC.`],
+      ['p', `**삼각형과 평행선**: △ABC에서 DE ∥ BC이면 AD : AB = AE : AC = DE : BC, AD : DB = AE : EC. 거꾸로 AD : DB = AE : EC이면 DE ∥ BC.`],
+      ['p', `**삼각형의 두 변의 중점을 이은 선분**(중점연결정리): MN ∥ BC이고 MN = ½BC.`],
+      ['p', `**평행선 사이의 선분의 길이의 비**: 세 개 이상의 평행선이 두 직선과 만날 때 대응하는 선분의 길이의 비는 같습니다.`],
+      ['p', `**삼각형의 내각의 이등분선**: △ABC에서 ∠A의 이등분선이 BC와 만나는 점이 D이면 AB : AC = BD : DC.`],
+      ['d', `**무게중심**: 삼각형의 세 중선(꼭짓점과 대변의 중점을 잇는 선분)의 교점 G.`],
+      ['p', `무게중심은 각 중선을 꼭짓점 쪽에서 **2 : 1**로 나눕니다. 세 중선은 삼각형의 넓이를 6등분하며, 한 중선은 삼각형의 넓이를 이등분합니다.`],
+      ['w', `닮음비와 넓이의 비를 혼동하지 마세요. 닮음비가 2 : 3이면 넓이의 비는 4 : 9입니다. 대응 순서를 맞춰 쓰는 것도 중요합니다.`],
+    ],
+  },
+  {
+    id: 'u2-9', s: 2, no: '2-9', title: '피타고라스 정리', figs: ['pythagoras'],
+    items: [
+      ['f', `**피타고라스 정리**: 직각삼각형에서 직각을 낀 두 변의 길이를 a, b, 빗변의 길이를 c라 하면 a² + b² = c²`],
+      ['p', `**역**: 세 변의 길이가 a, b, c이고 a² + b² = c²이면 길이가 c인 변을 빗변으로 하는 직각삼각형. 가장 긴 변이 c일 때 c² < a² + b²이면 예각삼각형, c² = a² + b²이면 직각삼각형, c² > a² + b²이면 둔각삼각형.`],
+      ['n', `피타고라스의 수: (3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25)`],
+      ['f', `직사각형의 대각선 = √(가로² + 세로²). 정사각형의 대각선 = √2 × (한 변). 좌표평면에서 두 점 (x₁, y₁), (x₂, y₂) 사이의 거리 = √((x₂−x₁)² + (y₂−y₁)²)`],
+      ['f', `정삼각형(한 변 a)의 높이 = ⟦√3|2⟧a, 넓이 = ⟦√3|4⟧a²`],
+      ['w', `빗변이 어느 변인지 먼저 정하세요. 직각의 대변이 빗변이며 가장 긴 변입니다. 세 변이 주어진 경우는 반드시 가장 긴 변을 c로 놓습니다.`],
+    ],
+  },
+  {
+    id: 'u2-10', s: 2, no: '2-10', title: '경우의 수와 확률', widget: 'dice',
+    items: [
+      ['f', `**경우의 수**: 사건이 일어나는 모든 가짓수. **합의 법칙**: 두 사건이 동시에 일어나지 않을 때(‘또는’) m + n. **곱의 법칙**: 두 사건이 잇달아 일어날 때(‘그리고’) m × n.`],
+      ['f', `**줄 세우기**: n명을 한 줄로 세우는 방법의 수 n × (n−1) × … × 2 × 1. n명 중 r명을 뽑아 한 줄로 세우는 방법 n(n−1)…(n−r+1). 0이 맨 앞에 올 수 없는 수 만들기에 주의.`],
+      ['f', `**대표 뽑기**(순서 없음): n명 중 대표 2명은 ⟦n(n−1)|2⟧, 3명은 ⟦n(n−1)(n−2)|6⟧`],
+      ['f', `**확률** = ⟦(사건 A가 일어나는 경우의 수)|(일어날 수 있는 모든 경우의 수)⟧ (각 경우가 일어날 가능성이 같을 때)`],
+      ['p', `0 ≤ p ≤ 1. 반드시 일어나는 사건의 확률은 1, 절대 일어나지 않는 사건의 확률은 0. **여사건**: 사건 A가 일어나지 않을 확률 = 1 − p. ‘적어도 하나’는 여사건이 편합니다.`],
+      ['f', `확률의 덧셈: 사건 A, B가 동시에 일어나지 않을 때 P(A 또는 B) = p + q. 확률의 곱셈: 두 사건이 서로 영향을 주지 않을 때 P(A 그리고 B) = p × q.`],
+      ['w', `연속으로 뽑을 때 꺼낸 것을 다시 넣는지 확인하세요. 넣지 않으면 두 번째 뽑을 때 전체 개수가 줄어듭니다.`],
+    ],
+  }
+);
+
+
+</script>
+<script>
+/* 3교시 · 중학교 3학년 */
+window.UNITS.push(
+  {
+    id: 'u3-1', s: 3, no: '3-1', title: '제곱근과 실수', figs: ['sqrt2Line', 'numberSets'],
+    items: [
+      ['d', `**제곱근**: x² = a를 만족하는 x. 양수 a의 제곱근은 +√a, −√a 두 개이고, 0의 제곱근은 0, 음수의 제곱근은 실수 범위에서 없습니다. **√a**는 a의 양의 제곱근입니다.`],
+      ['p', `a > 0일 때 (√a)² = a, (−√a)² = a, √(a²) = a, √((−a)²) = a. 일반적으로 √(a²) = |a|.`],
+      ['p', `0 < a < b이면 √a < √b. 제곱근의 대소는 근호 안의 수를 비교합니다.`],
+      ['d', `**무리수**: 유리수가 아닌 수. 순환하지 않는 무한소수. √2, π 등. **실수** = 유리수 + 무리수. 수직선 위의 모든 점은 실수에 대응합니다.`],
+      ['p', `서로 다른 두 실수 사이에는 무수히 많은 유리수와 무리수가 있습니다.`],
+      ['f', `**곱셈·나눗셈** (a > 0, b > 0): √a × √b = √(ab), ⟦√a|√b⟧ = √⟦a|b⟧. 근호 밖으로 꺼내기: √(a²b) = a√b.`],
+      ['f', `**분모의 유리화**: ⟦a|√b⟧ = ⟦a√b|b⟧. 분모에 근호가 남지 않게 합니다.`],
+      ['f', `**덧셈·뺄셈**: 근호 안의 수가 같은 항끼리 계수를 더하거나 뺍니다. 2√3 + 5√3 = 7√3. √12 + √27 = 2√3 + 3√3 = 5√3.`],
+      ['f', `**실수의 대소 비교**: 두 수의 차 A − B가 양수이면 A > B, 음수이면 A < B. 또는 제곱하거나 어림값으로 비교합니다.`],
+      ['w', `√a + √b ≠ √(a+b). √(a²) = a가 아니라 |a|입니다. 근호 안의 수는 가능한 한 작은 자연수로 만듭니다.`],
+    ],
+  },
+  {
+    id: 'u3-2', s: 3, no: '3-2', title: '다항식의 곱셈과 인수분해', figs: ['areaModel'],
+    items: [
+      ['f', `**곱셈공식**: (a+b)² = a² + 2ab + b² / (a−b)² = a² − 2ab + b² / (a+b)(a−b) = a² − b²`],
+      ['f', `(x+a)(x+b) = x² + (a+b)x + ab / (ax+b)(cx+d) = acx² + (ad+bc)x + bd`],
+      ['d', `**인수분해**: 다항식을 두 개 이상의 다항식의 곱으로 나타내는 것. 곱의 꼴로 나타낸 각 다항식이 **인수**입니다. 곱셈 전개의 반대 과정입니다.`],
+      ['f', `순서: ① **공통인수**로 묶기 ma + mb = m(a+b) ② 공식 적용`],
+      ['f', `a² + 2ab + b² = (a+b)², a² − 2ab + b² = (a−b)² (**완전제곱식**). a² − b² = (a+b)(a−b)`],
+      ['f', `x² + (a+b)x + ab = (x+a)(x+b): 곱이 ab, 합이 a+b인 두 수를 찾습니다. acx² + (ad+bc)x + bd = (ax+b)(cx+d): 교차해 곱하기(십자 곱).`],
+      ['p', `x² + ax + b가 완전제곱식이 되려면 b = (⟦a|2⟧)². 예) x² + 6x + □ → □ = 9`],
+      ['n', `인수분해를 이용한 계산: 99² = (100−1)² = 9801, 51² − 49² = (51+49)(51−49) = 200`],
+      ['w', `인수분해는 **끝까지** 합니다. 공통인수를 먼저 묶지 않아 놓치는 일이 많습니다. 2x² − 8 = 2(x+2)(x−2)`],
+    ],
+  },
+  {
+    id: 'u3-3', s: 3, no: '3-3', title: '이차방정식',
+    items: [
+      ['d', `**이차방정식**: 모든 항을 좌변으로 옮겨 정리했을 때 ax² + bx + c = 0 (a ≠ 0) 꼴이 되는 방정식. 참이 되게 하는 값이 해(근).`],
+      ['p', `**AB = 0이면 A = 0 또는 B = 0.** 인수분해되면 (x−α)(x−β) = 0 → x = α 또는 x = β. 두 근이 같은 것이 **중근**: (x−p)² = 0 → x = p.`],
+      ['f', `**제곱근을 이용**: x² = q (q ≥ 0) → x = ±√q. (x−p)² = q → x = p ± √q. 완전제곱식으로 고쳐 풀 수 있습니다(ax²+bx+c에서 a로 나눈 뒤 ⟦b|2a⟧의 제곱을 더함).`],
+      ['f', `**근의 공식**: ax² + bx + c = 0 (a ≠ 0)의 해는 x = ⟦−b ± √(b²−4ac)|2a⟧. b가 짝수이면 b = 2b′로 놓고 x = ⟦−b′ ± √(b′²−ac)|a⟧`],
+      ['p', `b² − 4ac의 부호: > 0이면 서로 다른 두 실근, = 0이면 중근, < 0이면 실근이 없습니다. (이 식을 판별식이라 부르는 것은 고등학교 내용이지만 근의 개수를 판단하는 데 쓰입니다.)`],
+      ['f', `**활용**: 구하려는 것을 x로 놓고 이차방정식을 세워 풉니다. 두 근 중 문제의 조건(길이는 양수, 개수는 자연수 등)에 맞는 것을 고릅니다.`],
+      ['w', `양변을 x로 나누지 마세요. 근 x = 0을 잃어버립니다. x² = 3x는 x(x−3) = 0으로 풀어야 x = 0, 3.`],
+    ],
+  },
+  {
+    id: 'u3-4', s: 3, no: '3-4', title: '이차함수와 그 그래프', widget: 'parabola',
+    items: [
+      ['d', `**이차함수**: y = ax² + bx + c (a ≠ 0) 꼴로 나타내어지는 함수. 그래프는 **포물선**입니다.`],
+      ['p', `**y = ax²**: 원점이 꼭짓점, y축이 축. a > 0이면 아래로 볼록(꼭짓점이 최저점), a < 0이면 위로 볼록(꼭짓점이 최고점). |a|가 클수록 폭이 좁아집니다. y = ax²와 y = −ax²는 x축에 대칭입니다.`],
+      ['f', `**y = a(x−p)² + q**: y = ax²의 그래프를 x축 방향으로 p, y축 방향으로 q만큼 평행이동. **꼭짓점 (p, q), 축의 방정식 x = p**.`],
+      ['f', `**y = ax² + bx + c → 표준형**: 완전제곱식으로 고칩니다. 꼭짓점의 x좌표 = −⟦b|2a⟧, **y절편은 c**, x절편은 ax² + bx + c = 0의 해(x축과의 교점).`],
+      ['p', `**그래프와 부호**: a는 볼록한 방향, c는 y절편. 축 x = −⟦b|2a⟧이므로 a와 b의 부호가 같으면 축이 y축의 왼쪽, 다르면 오른쪽에 있습니다.`],
+      ['f', `**식 구하기**: 꼭짓점 (p, q)와 한 점 → y = a(x−p)² + q. x절편 α, β와 한 점 → y = a(x−α)(x−β). 서로 다른 세 점 → y = ax² + bx + c에 대입.`],
+      ['p', `**최대·최소**: a > 0이면 꼭짓점의 y좌표 q가 **최솟값**, a < 0이면 **최댓값**. 제한된 구간에서는 구간의 양 끝과 꼭짓점의 값을 비교합니다.`],
+      ['w', `y = a(x−p)² + q에서 괄호 안은 −p이므로 x축 방향으로 +p만큼 이동합니다. y = (x+3)²의 꼭짓점은 (−3, 0).`],
+    ],
+  },
+  {
+    id: 'u3-5', s: 3, no: '3-5', title: '삼각비', figs: ['sinCosTan', 'specialTri'],
+    items: [
+      ['d', `**삼각비**: 직각삼각형에서 두 변의 길이의 비. ∠A를 기준으로 sin A = ⟦(높이)|(빗변)⟧, cos A = ⟦(밑변)|(빗변)⟧, tan A = ⟦(높이)|(밑변)⟧`],
+      ['p', `닮은 직각삼각형에서는 크기가 달라도 같은 각의 삼각비가 같습니다. 높이와 밑변은 **기준각에 따라** 바뀝니다.`],
+      ['f', `**특수각의 삼각비**`],
+      ['t', { h: ['A', 'sin A', 'cos A', 'tan A'], r: [['30°', '⟦1|2⟧', '⟦√3|2⟧', '⟦√3|3⟧'], ['45°', '⟦√2|2⟧', '⟦√2|2⟧', '1'], ['60°', '⟦√3|2⟧', '⟦1|2⟧', '√3'], ['0°', '0', '1', '0'], ['90°', '1', '0', '정의되지 않음']] }],
+      ['p', `0° ≤ A ≤ 90°에서 A가 커지면 sin A, tan A는 커지고 cos A는 작아집니다. 0 ≤ sin A ≤ 1, 0 ≤ cos A ≤ 1. 또한 tan A = ⟦sin A|cos A⟧, sin²A + cos²A = 1 (참고).`],
+      ['f', `**활용**: 직각삼각형의 한 변과 한 각을 알면 나머지 변을 구할 수 있습니다. 빗변 c, ∠A에서 높이 = c sin A, 밑변 = c cos A. 밑변 b에서 높이 = b tan A.`],
+      ['f', `**삼각형의 넓이**: 두 변의 길이 a, b와 그 끼인각 C에서 S = ½ab sin C. 평행사변형의 넓이 = ab sin θ (θ는 끼인각).`],
+      ['w', `삼각비를 구할 때 기준각을 먼저 표시하세요. ∠B를 기준으로 하면 높이와 밑변이 서로 바뀝니다.`],
+    ],
+  },
+  {
+    id: 'u3-6', s: 3, no: '3-6', title: '원의 성질', figs: ['tangents', 'circleAngle', 'cyclic', 'tangentChord'],
+    items: [
+      ['p', `**현과 중심**: 원의 중심에서 현에 내린 수선은 그 현을 이등분합니다. 현의 수직이등분선은 원의 중심을 지납니다. 중심에서 같은 거리에 있는 두 현의 길이는 같고, 거꾸로 길이가 같은 두 현은 중심에서의 거리가 같습니다.`],
+      ['p', `**접선**: 원의 접선은 접점을 지나는 반지름에 수직입니다. 원 밖의 한 점 P에서 원에 그은 두 접선의 길이는 같습니다 (PA = PB).`],
+      ['d', `**원주각**: 원 위의 한 점 P에서 두 현 PA, PB가 이루는 ∠APB. 호 AB를 마주 본다고 하고, 호 AB에 대한 중심각이 ∠AOB입니다.`],
+      ['p', `**한 호에 대한 원주각의 크기는 모두 같고, 중심각의 크기의 절반**입니다. ∠APB = ½∠AOB.`],
+      ['p', `**반원에 대한 원주각은 90°**. 한 원에서 호의 길이는 원주각의 크기에 정비례하고, 크기가 같은 원주각에 대한 호의 길이는 같습니다.`],
+      ['p', `**네 점이 한 원 위에 있을 조건**: 선분 AB를 같은 쪽에 있는 두 점 P, Q에서 보는 각이 같으면 A, B, P, Q는 한 원 위에 있습니다.`],
+      ['p', `**원에 내접하는 사각형**: 대각의 크기의 합은 180°. 한 외각의 크기는 그 외각과 이웃하지 않는 내대각의 크기와 같습니다. 거꾸로 대각의 합이 180°인 사각형은 원에 내접합니다.`],
+      ['p', `**접선과 현이 이루는 각**: 원의 접선과 그 접점을 지나는 현이 이루는 각의 크기는 그 각 안에 있는 호에 대한 원주각의 크기와 같습니다.`],
+      ['n', `외접사각형(원에 외접하는 사각형)은 두 쌍의 대변의 길이의 합이 같습니다. (참고)`],
+      ['w', `중심각과 원주각을 혼동하지 마세요. 원주각은 항상 중심각의 **절반**입니다. 호의 길이를 비교할 때는 같은 원인지 확인합니다.`],
+    ],
+  },
+  {
+    id: 'u3-7', s: 3, no: '3-7', title: '대푯값, 산포도, 상관관계', figs: ['scatter'],
+    items: [
+      ['d', `**대푯값**: 자료 전체의 특징을 하나의 수로 나타낸 값. **평균** = ⟦(변량의 총합)|(변량의 개수)⟧, **중앙값**: 크기순으로 나열했을 때 가운데 값(짝수 개이면 가운데 두 값의 평균), **최빈값**: 가장 많이 나타나는 값(여러 개일 수 있음).`],
+      ['p', `극단적인 값이 있으면 평균은 크게 영향을 받지만 중앙값은 거의 받지 않습니다. 이런 경우 중앙값이 대푯값으로 적절합니다.`],
+      ['d', `**편차** = (변량) − (평균). **편차의 총합은 항상 0**.`],
+      ['f', `**분산** = ⟦(편차)²의 총합|(변량의 개수)⟧ = (변량²의 평균) − (평균)². **표준편차** = √(분산)`],
+      ['p', `표준편차가 클수록 변량이 평균에서 멀리 흩어져 있고, 작을수록 평균 주위에 모여 있습니다. 표준편차의 단위는 변량의 단위와 같습니다. 여러 집단을 비교할 때는 평균이 같아도 표준편차가 작은 쪽이 고르다고 합니다.`],
+      ['d', `**산점도**: 두 변량의 순서쌍을 좌표평면에 점으로 나타낸 그래프. 한 변량이 커질 때 다른 변량도 커지면 **양의 상관관계**, 작아지면 **음의 상관관계**, 뚜렷한 경향이 없으면 **상관관계가 없다**. 점들이 한 직선에 가까울수록 상관관계가 강합니다.`],
+      ['w', `상관관계가 있다고 해서 한쪽이 다른 쪽의 원인이라는 뜻은 아닙니다. 분산을 구한 뒤 표준편차를 구할 때 제곱근을 취하는 것을 잊지 마세요.`],
+    ],
+  }
+);
+
+
+</script>
+<script>
+window.EX = {"u1-1": {"q": "108을 소인수분해한 결과는?", "o": ["2^{2} × 3^{2}", "2^{2} × 3^{3}", "2^{3} × 3^{2}", "2 × 3^{4}"]}, "u1-2": {"q": "−4보다 크고 2보다 작은 정수의 개수는?", "o": ["4개", "5개", "6개", "7개"]}, "u1-3": {"q": "3(2x − 1) − (x + 4) 를 간단히 하면?", "o": ["5x − 7", "5x + 1", "7x − 7", "5x − 1"]}, "u1-4": {"q": "일차방정식 3x − 5 = x + 7 의 해는?", "o": ["x = 2", "x = 4", "x = 6", "x = 12"]}, "u1-5": {"q": "점 (−2, 3)은 제몇 사분면 위의 점일까요?", "o": ["제1사분면", "제2사분면", "제3사분면", "제4사분면"]}, "u1-6": {"q": "공간에서 만나지도 평행하지도 않은 두 직선의 위치 관계는?", "o": ["일치한다", "평행하다", "꼬인 위치", "한 점에서 만난다"]}, "u1-7": {"q": "두 변의 길이와 그 끼인각의 크기가 각각 같은 두 삼각형의 합동 조건은?", "o": ["SSS", "SAS", "ASA", "AAA"]}, "u1-8": {"q": "반지름이 6, 중심각이 60°인 부채꼴의 호의 길이는?", "o": ["π", "2π", "3π", "6π"]}, "u1-9": {"q": "밑면의 반지름이 3, 높이가 5인 원기둥의 부피는?", "o": ["15π", "30π", "45π", "90π"]}, "u1-10": {"q": "도수의 총합이 40일 때, 도수가 8인 계급의 상대도수는?", "o": ["0.1", "0.2", "0.25", "0.8"]}, "u2-1": {"q": "순환소수 0.333…을 분수로 나타내면?", "o": ["⟦1|3⟧", "⟦3|10⟧", "⟦1|30⟧", "⟦3|100⟧"]}, "u2-2": {"q": "(2a^{2})^{3} 을 간단히 하면?", "o": ["6a^{5}", "8a^{5}", "6a^{6}", "8a^{6}"]}, "u2-3": {"q": "부등식 2x − 3 < 7 의 해는?", "o": ["x < 2", "x < 5", "x > 5", "x < 10"]}, "u2-4": {"q": "연립방정식 x + y = 5, x − y = 1 의 해 (x, y)는?", "o": ["(2, 3)", "(3, 2)", "(4, 1)", "(1, 4)"]}, "u2-5": {"q": "두 점 (0, 1), (2, 5)를 지나는 직선의 기울기는?", "o": ["1", "2", "3", "4"]}, "u2-6": {"q": "꼭지각이 40°인 이등변삼각형의 밑각의 크기는?", "o": ["40°", "60°", "70°", "140°"]}, "u2-7": {"q": "평행사변형의 성질이 <b>아닌</b> 것은?", "o": ["두 쌍의 대변의 길이가 각각 같다", "두 쌍의 대각의 크기가 각각 같다", "두 대각선이 서로를 이등분한다", "두 대각선의 길이가 같다"]}, "u2-8": {"q": "닮음비가 2 : 3인 두 평면도형의 넓이의 비는?", "o": ["2 : 3", "4 : 6", "4 : 9", "8 : 27"]}, "u2-9": {"q": "빗변의 길이가 13, 한 변의 길이가 5인 직각삼각형의 나머지 한 변의 길이는?", "o": ["8", "10", "12", "14"]}, "u2-10": {"q": "동전 2개를 동시에 던질 때, 모두 앞면이 나올 확률은?", "o": ["⟦1|2⟧", "⟦1|3⟧", "⟦1|4⟧", "⟦3|4⟧"]}, "u3-1": {"q": "√((−5)^{2}) 의 값은?", "o": ["−5", "5", "25", "±5"]}, "u3-2": {"q": "x² − 4x + 4 를 인수분해하면?", "o": ["(x − 2)²", "(x + 2)²", "(x − 4)²", "(x − 2)(x + 2)"]}, "u3-3": {"q": "이차방정식 x² − 3x − 4 = 0 의 해는?", "o": ["x = 4 또는 x = −1", "x = −4 또는 x = 1", "x = 2 또는 x = −2", "x = 4 또는 x = 1"]}, "u3-4": {"q": "이차함수 y = −x² + 4 의 꼭짓점의 좌표는?", "o": ["(0, 4)", "(0, −4)", "(4, 0)", "(−4, 0)"]}, "u3-5": {"q": "tan 45° 의 값은?", "o": ["⟦1|2⟧", "⟦√3|2⟧", "1", "√3"]}, "u3-6": {"q": "원 밖의 한 점 P에서 원에 그은 두 접선의 접점을 A, B라 할 때 PA = 8이면 PB의 길이는?", "o": ["4", "6", "8", "16"]}, "u3-7": {"q": "변량 2, 4, 6, 8, 10 의 분산은?", "o": ["4", "6", "8", "40"]}};
+</script>
+<script type="text/plain" id="app-student">
+/* 영문 자판 → 한글 자동 변환 (두벌식) */
+const HG = (() => {
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  const KEY = { r: 'ㄱ', R: 'ㄲ', s: 'ㄴ', e: 'ㄷ', E: 'ㄸ', f: 'ㄹ', a: 'ㅁ', q: 'ㅂ', Q: 'ㅃ', t: 'ㅅ', T: 'ㅆ', d: 'ㅇ', w: 'ㅈ', W: 'ㅉ', c: 'ㅊ', z: 'ㅋ', x: 'ㅌ', v: 'ㅍ', g: 'ㅎ',
+    k: 'ㅏ', o: 'ㅐ', i: 'ㅑ', O: 'ㅒ', j: 'ㅓ', p: 'ㅔ', u: 'ㅕ', P: 'ㅖ', h: 'ㅗ', y: 'ㅛ', n: 'ㅜ', b: 'ㅠ', m: 'ㅡ', l: 'ㅣ' };
+  const VC = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+  const FC = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+  const isV = (c) => c && JUNG.includes(c), isC = (c) => c && (CHO.includes(c) || JONG.includes(c));
+  function split(ch) { // 완성형 → 자모
+    const n = ch.charCodeAt(0) - 0xAC00; if (n < 0 || n > 11171) return [ch];
+    const r = [CHO[Math.floor(n / 588)], JUNG[Math.floor((n % 588) / 28)]]; const f = JONG[n % 28];
+    if (f) { const p = Object.keys(FC).find((k) => FC[k] === f); if (p) r.push(p[0], p[1]); else r.push(f); }
+    const out = []; r.forEach((x) => { const p = Object.keys(VC).find((k) => VC[k] === x); if (p) out.push(p[0], p[1]); else out.push(x); }); return out;
+  }
+  function compose(j) {
+    let out = '', i = 0;
+    while (i < j.length) {
+      const c = j[i];
+      if (CHO.includes(c) && isV(j[i + 1])) {
+        let v = j[i + 1]; i += 2;
+        if (isV(j[i]) && VC[v + j[i]]) { v = VC[v + j[i]]; i++; }
+        let f = '';
+        if (isC(j[i]) && JONG.includes(j[i]) && !isV(j[i + 1])) {
+          f = j[i]; i++;
+          if (isC(j[i]) && FC[f + j[i]] && !isV(j[i + 1])) { f = FC[f + j[i]]; i++; }
+        }
+        out += String.fromCharCode(0xAC00 + CHO.indexOf(c) * 588 + JUNG.indexOf(v) * 28 + JONG.indexOf(f)); continue;
+      }
+      out += c; i++;
+    }
+    return out;
+  }
+  function fromLatin(s) {
+    const j = []; for (const ch of s) { const k = KEY[ch] ? ch : (KEY[ch.toLowerCase()] ? ch.toLowerCase() : ch); if (KEY[k]) j.push(KEY[k]); else split(ch).forEach((x) => j.push(x)); }
+    return compose(j);
+  }
+  return { fromLatin };
+})();
+
+(function () {
+  const SESS = [
+    { n: 1, label: '중1', grade: '중학교 1학년', sub: '수와 식 · 함수 · 도형 · 통계', note: '소인수분해에서 입체도형, 도수분포까지' },
+    { n: 2, label: '중2', grade: '중학교 2학년', sub: '순환소수 · 일차함수 · 삼각형 · 확률', note: '식의 계산에서 닮음, 피타고라스, 확률까지' },
+    { n: 3, label: '중3', grade: '중학교 3학년', sub: '제곱근 · 이차함수 · 삼각비 · 원', note: '인수분해에서 이차함수, 원의 성질, 산포도까지' },
+  ];
+  const TAGS = { d: '정의', p: '성질', f: '공식', w: '주의', n: '참고', e: '예' };
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+
+  const SUPU = '⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ', SUPN = '0123456789n', SUBU = '₀₁₂₃₄₅₆₇₈₉ₙ';
+  const UFR = { '½': '1|2', '⅓': '1|3', '⅔': '2|3', '¼': '1|4', '¾': '3|4', '⅕': '1|5', '⅙': '1|6', '⅛': '1|8' };
+  const fmt = (s) => {
+    let h = String(s)
+      .replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>')
+      .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+      .replace(new RegExp(`[${SUPU}]+`, 'g'), (m) => `<sup>${[...m].map((c) => SUPN[SUPU.indexOf(c)]).join('')}</sup>`)
+      .replace(new RegExp(`[${SUBU}]+`, 'g'), (m) => `<sub>${[...m].map((c) => SUPN[SUBU.indexOf(c)]).join('')}</sub>`)
+      .replace(/[½⅓⅔¼¾⅕⅙⅛]/g, (m) => `⟦${UFR[m]}⟧`)
+      .replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="fr"><i>$1</i><b>$2</b></span>\u2060');
+    // 제곱근: √(식) → 식 위에 줄, √3·√a² 처럼 붙은 것도 줄
+    h = h.replace(/√\(((?:[^()]|\([^()]*\))*)\)/g, '<span class="rad">√<span class="rv">$1</span></span>')
+      .replace(/√([0-9a-zA-Zπ]+(?:<sup>[^<]*<\/sup>)?)/g, '<span class="rad">√<span class="rv">$1</span></span>');
+    return h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/==(.+?)==/g, '<mark>$1</mark>');
+  };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } },
+  };
+  let done = store.get('checked', {});
+  { const rb = document.querySelector('#resetBtn'); if (rb) rb.textContent = '개념 확인 표시 지우기'; }
+  const units = window.UNITS || [];
+  const MC = window.MC || [];
+
+  /* 줄바꿈 정리: 문장마다 줄 나눔, 연산자·동그라미 숫자·끝 구절은 떨어지지 않게 묶음 */
+  const lay = (h) => {
+    h = h.replace(/([.?!])[ \t]+(?=\S)(?!<\/)(?![^<]*>)/g, '$1<br>');
+    const OP = '=+−×÷≤≥≠→∽≡';
+    const txt = (s, f) => s.split(/(<[^>]*>)/).map((p, i) => (i % 2 ? p : f(p))).join('');
+    h = h.split('<br>').map((seg) => {
+      let cut = -1, inTag = false;
+      for (let i = 0; i < seg.length - 1; i++) {
+        const c = seg[i];
+        if (c === '<') inTag = true; else if (c === '>') inTag = false;
+        else if (!inTag && c === ',' && seg[i + 1] === ' ') cut = i;
+      }
+      if (cut < 0) return seg;
+      const cl = seg.slice(cut + 2), plain = cl.replace(/<[^>]*>/g, '');
+      const o = (cl.match(/<[a-z][^>]*>/gi) || []).length, c = (cl.match(/<\/[a-z]+>/gi) || []).length;
+      if (!plain.trim() || plain.length > 22 || o !== c) return seg;
+      return `${seg.slice(0, cut + 2)}<span class="nb">${cl}</span>`;
+    }).join('<br>');
+    h = txt(h, (t) => t
+      .replace(new RegExp(`[ \\t]+([${OP}])(?=[ \\t]|$)`, 'g'), '\u00a0$1')
+      .replace(new RegExp(`([${OP}])[ \\t]+`, 'g'), '$1\u00a0\u2060')
+      .replace(/([①-⑳]\s*[^①-⑳\s][^①-⑳]*?)(\s*)(?=[①-⑳]|$)/g, '<span class="nb">$1</span>$2'));
+    return h.replace(/((?:[^\s<>\u2060]+\u00a0\u2060?)*)(<span class="fr">.*?<\/span>)\u2060?([^\s<>,.]*)/g, '<span class="nw">$1$2$3</span>');
+  };
+  function itemHTML(it) {
+    if (it[0] === 'd' && cloze) {
+      const all = termsOf(it[1]).join('\u0001');
+      const enc = encodeURIComponent(all);
+      it = [it[0], String(it[1]).replace(/\*\*(.+?)\*\*/g, (m, t) => `<span class="cz" data-term="${encodeURIComponent(t)}" data-all="${enc}"></span>`), it[2]];
+    }
+    const [t, text, sub] = it;
+    if (t === 't') {
+      let h = '<div class="tbl"><table><thead><tr>' + text.h.map((x) => `<th>${fmt(x)}</th>`).join('') + '</tr></thead><tbody>';
+      h += text.r.map((r) => '<tr>' + r.map((x) => `<td>${fmt(x)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+      return `<li class="t-n" style="grid-template-columns:1fr">${h}</li>`;
+    }
+    let h = `<li class="t-${t}"><span class="tag">${TAGS[t] || ''}</span><div class="tx">${t === 'f' ? '<span class="hl">' : ''}${lay(fmt(text))}${t === 'f' ? '</span>' : ''}`;
+    if (sub && sub.length) h += '<ul>' + sub.map((x) => `<li>${fmt(x)}</li>`).join('') + '</ul>';
+    return h + '</div></li>';
+  }
+
+  function figHTML(key) {
+    const f = (window.FIGS || {})[key];
+    if (!f) return '';
+    let svg = f[0]();
+    const w = +(/viewBox="0 0 (\d+)/.exec(svg) || [0, 400])[1];
+    svg = svg.replace('<svg ', `<svg style="max-width:${Math.min(460, Math.round(w * 1.3))}px" `);
+    return `<figure>${svg}<figcaption>${fmt(f[1])}</figcaption></figure>`;
+  }
+
+  function unitEl(u) {
+    const a = el('article', 'unit' + (done[u.id] ? ' isdone' : ''));
+    a.id = u.id;
+    const head = el('div', 'uhead');
+    head.append(el('span', 'no', u.no), el('h3', '', fmt(u.title)));
+    const lab = el('label', 'done');
+    const cb = el('input'); cb.type = 'checkbox'; cb.id = 'cb-' + u.id; cb.checked = !!done[u.id];
+    cb.addEventListener('change', () => {
+      done[u.id] = cb.checked; if (!cb.checked) delete done[u.id];
+      store.set('checked', done); a.classList.toggle('isdone', cb.checked);
+      const c = document.querySelector(`.chip[data-id="${u.id}"]`); if (c) c.classList.toggle('done', cb.checked);
+    });
+    lab.append(cb, document.createTextNode('개념 확인'));
+    head.append(lab);
+    a.append(head);
+    const body = el('div', 'ubody' + (u.figs && u.figs.length ? ' hasfig' : ''));
+    body.append(el('ul', 'items', u.items.map(itemHTML).join('')));
+    if (u.figs && u.figs.length) body.append(el('div', 'figs', u.figs.map(figHTML).join('')));
+    if (u.widget && WIDGETS[u.widget]) { const w = el('div', 'widget'); body.append(w); WIDGETS[u.widget](w); }
+    a.append(body);
+    return a;
+  }
+
+  /* 용어 빈칸 */
+  const cloze = true;
+  const termsOf = (t) => [...String(t).matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]);
+  const defTerms = (u) => u.items.filter((it) => it[0] === 'd').flatMap((it) => termsOf(it[1]));
+  const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const seeded = (arr, seed) => arr.map((x, i) => [hash(String(x) + seed + i), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  function optionsFor(u, term, itemTerms) {
+    const ban = new Set(itemTerms);
+    const own = defTerms(u).filter((t) => !ban.has(t));
+    const grade = units.filter((x) => x.s === u.s && x !== u).flatMap(defTerms).filter((t) => !ban.has(t) && !own.includes(t));
+    const pick = [...new Set([...seeded(own, term), ...seeded(grade, term)])].slice(0, 3);
+    return seeded([term, ...pick], 'o' + term);
+  }
+  /* ───── 서버 연결과 학생 상태 ───── */
+  const S = { sid: '', name: '', cls: 0, st: {}, ctl: { unit: '', follow: false, lock: false }, q: Promise.resolve(), timers: {} };
+  const run = (fn, ...args) => new Promise((res, rej) => {
+    if (!window.google || !google.script || !google.script.run) { rej(new Error('Apps Script 웹앱에서 열어야 답안이 저장됩니다.')); return; }
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+  const CIR = '①②③④⑤';
+  const hhmmss = () => new Date().toTimeString().slice(0, 8);
+  function stOf(u) {
+    if (!S.st[u.id]) S.st[u.id] = { c: -1, b: defTerms(u).map(() => ''), dirty: false, s: null, note: '', ver: 0 };
+    return S.st[u.id];
+  }
+  const unitDone = (u) => { const s = (S.st[u.id] || {}).s; return !!(s && s.rc && s.rb.every((x) => x)); };
+  /* 고른 내용을 1초 뒤 서버에 조용히 보냅니다(교사 화면 실시간용). 채점·기록은 「제출하기」에서만 됩니다. */
+  function scheduleSync(u) {
+    const st = stOf(u); st.ver++;
+    clearTimeout(S.timers[u.id]);
+    S.timers[u.id] = setTimeout(() => {
+      if (!S.sid || unitDone(u)) return;
+      const v = st.ver, c = st.c, b = st.b.slice();
+      S.q = S.q.then(() => run('saveDraft', S.sid, S.name, u.id, c, b)).then((r) => {
+        if (r && r.ok && st.ver === v) { st.dirty = false; st.note = '자동 전송됨 ' + r.at; if (V && V.id === u.id) repaint(u); }
+      }).catch(() => { /* 다음 선택 때 다시 보냄 */ });
+    }, 1000);
+  }
+  function scoreOf() {
+    let sub = 0, right = 0;
+    units.forEach((u) => { const s = (S.st[u.id] || {}).s; if (s) { sub++; if (s.rc) right++; } });
+    return { sub, right };
+  }
+  function updWho() {
+    const w = $('#who'); if (!S.sid) { w.hidden = true; return; }
+    const sc = scoreOf(); w.hidden = false;
+    const lockTxt = S.ctl.lock ? '<span class="lk">🔒 선생님이 화면을 고정했습니다</span>' : (S.ctl.follow ? '<span class="lk">▶ 선생님 화면을 따라가는 중</span>' : '');
+    w.innerHTML = `<b>${S.name}</b><span>${S.sid}</span>${lockTxt}<span class="sc">문제 정답 <em>${sc.right}</em> / ${units.length} · 제출한 단원 ${sc.sub}</span>`;
+    const out = el('button', '', '다른 학생'); out.type = 'button'; out.addEventListener('click', logout); w.append(out);
+  }
+  function markChip(id) {
+    const c = document.querySelector(`.chip[data-id="${id}"]`); if (!c) return;
+    const u = units.find((x) => x.id === id), s = (S.st[id] || {}).s;
+    c.classList.toggle('rt', !!(s && unitDone(u))); c.classList.toggle('wr', !!(s && !unitDone(u)));
+  }
+
+  /* ───── 이 화면(단원)의 입력 ───── */
+  let V = null;   // 지금 화면의 요소 모음
+
+  function clozeInit(root, u) {
+    const st = stOf(u);
+    const nodes = root.querySelectorAll('.cz');
+    V.blanks = [];
+    nodes.forEach((n, k) => {
+      const term = decodeURIComponent(n.dataset.term);
+      const itemTerms = decodeURIComponent(n.dataset.all).split('\u0001');
+      const b = el('button', 'czb', ''); b.type = 'button'; n.append(b);
+      { const ops = optionsFor(u, term, decodeURIComponent(n.dataset.all).split('\u0001')).concat([term]); const w = Math.max(...ops.map((t) => Array.from(String(t).replace(/<[^>]*>|[*$^_{}\\]/g, '')).length)); b.style.width = `${Math.max(w, 3) + 2.8}em`; }
+      let list = null;
+      const close = () => { if (list) { list.remove(); list = null; } n.classList.remove('open'); };
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (S.st[u.id].s && S.st[u.id].s.rb[k] === true) return;     // 맞힌 칸은 잠김
+        if (list) { close(); return; }
+        document.querySelectorAll('.czl').forEach((x) => x.remove());
+        document.querySelectorAll('.cz.open').forEach((x) => x.classList.remove('open'));
+        list = el('div', 'czl'); n.classList.add('open');
+        optionsFor(u, term, itemTerms).forEach((t) => {
+          const o = el('button', t === st.b[k] ? 'sel' : '', fmt(t)); o.type = 'button';
+          o.addEventListener('click', (ev) => { ev.stopPropagation(); st.b[k] = t; st.dirty = true; close(); repaint(u); scheduleSync(u); });
+          list.append(o);
+        });
+        n.append(list);
+      });
+      V.blanks.push({ n, b });
+    });
+  }
+  document.addEventListener('click', () => { document.querySelectorAll('.czl').forEach((x) => x.remove()); document.querySelectorAll('.cz.open').forEach((x) => x.classList.remove('open')); });
+
+  /* 화면을 상태에 맞게 다시 칠하기. ✓·✗ 표시는 「제출한 값과 지금 값이 같을 때」만 보여 줍니다. */
+  function repaint(u) {
+    if (!V || V.id !== u.id) return;
+    const st = stOf(u), s = st.s;
+    V.blanks.forEach((x, k) => {
+      const v = st.b[k];
+      let cls = 'cz', mark = '';
+      if (s && s.rb[k] === true) { cls += ' ok'; mark = ' ✓'; }
+      else if (s && v && s.b[k] === v && s.rb[k] === false) { cls += ' wrong'; mark = ' ✗'; }
+      else if (v) cls += ' set';
+      x.n.className = cls + (x.n.classList.contains('open') ? ' open' : '');
+      x.b.innerHTML = (v ? fmt(v) : '&nbsp;&nbsp;&nbsp;&nbsp;') + mark;
+    });
+    if (V.opts) {
+      const lockedC = !!(s && s.rc === true);
+      V.opts.forEach((b, i) => { b.className = 'opt' + (st.c === i ? ' sel' : ''); b.disabled = lockedC; });
+      let r = '';
+      if (s && st.c === s.c && st.c >= 0) r = s.rc ? '<span class="res o">✓ 정답입니다</span>' : '<span class="res x">✗ 오답입니다</span>';
+      V.res.innerHTML = r;
+    }
+    const total = st.b.length;
+    let sum = '';
+    if (s) {
+      const okb = s.rb.filter((x) => x).length;
+      sum = (total ? `용어 ${okb} / ${total} · ` : '') + `문제 ${s.rc ? '정답' : '오답'}`;
+      if (unitDone(u)) sum += ' — 이 단원은 모두 맞았습니다';
+    }
+    V.sum.textContent = sum;
+    V.note.textContent = st.dirty ? '전송 대기 중…' : st.note;
+    V.submit.disabled = V.busy || unitDone(u);
+    V.save.disabled = V.busy || unitDone(u);
+  }
+
+  function exampleEl(u) {
+    const m = (window.EX || {})[u.id];
+    if (!m) return null;
+    const box = el('div', 'example');
+    box.append(el('h4', '', '<span>예시 문제</span>'));
+    const card = el('div', 'mq');
+    card.append(el('div', 'qt', `<span>${fmt(m.q)}</span>`));
+    const opts = el('div', 'opts');
+    V.opts = m.o.map((t, i) => {
+      const b = el('button', 'opt', `<b>${CIR[i]}</b><span>${fmt(t)}</span>`); b.type = 'button';
+      b.addEventListener('click', () => { const st = stOf(u); st.c = i; st.dirty = true; repaint(u); scheduleSync(u); });
+      opts.append(b); return b;
+    });
+    V.res = el('div', 'resline'); card.append(opts, V.res); box.append(card);
+    return box;
+  }
+
+  function actionsEl(u) {
+    const box = el('div', 'actions');
+    V.save = el('button', 'btn-save', '임시 저장'); V.save.type = 'button';
+    V.submit = el('button', 'btn-submit', '제출하기'); V.submit.type = 'button';
+    V.sum = el('span', 'sum'); V.note = el('span', 'anote');
+    box.append(V.save, V.submit, V.sum, V.note);
+    const call = (fn, onOk, label) => {
+      const st = stOf(u);
+      V.busy = true; repaint(u); V.note.textContent = label;
+      clearTimeout(S.timers[u.id]);
+      const p = S.q.then(() => run(fn, S.sid, S.name, u.id, st.c, st.b)); S.q = p.catch(() => {});
+      p.then((r) => {
+        V.busy = false;
+        if (!r || !r.ok) { repaint(u); V.note.textContent = (r && r.msg) || '저장하지 못했습니다. 다시 눌러 주세요.'; return; }
+        onOk(st, r); repaint(u); updWho(); markChip(u.id);
+      }).catch(() => { V.busy = false; repaint(u); V.note.textContent = '연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'; });
+    };
+    V.save.addEventListener('click', () => call('saveDraft', (st, r) => { st.c = r.d.c; st.b = r.d.b; st.dirty = false; st.note = '저장됨 ' + r.at; }, '저장 중…'));
+    V.submit.addEventListener('click', () => {
+      const st = stOf(u);
+      if (st.c < 0 && st.b.every((x) => !x)) { V.note.textContent = '답을 하나 이상 고른 뒤 제출하세요.'; return; }
+      call('submitUnit', (s0, r) => { s0.c = r.d.c; s0.b = r.d.b; s0.s = r.s; s0.dirty = false; s0.note = '제출됨 ' + hhmmss(); }, '제출 중…');
+    });
+    return box;
+  }
+
+  /* ───── 선생님 화면 따라가기·잠금 ───── */
+  let appliedKey = '';
+  function applyCtl(c) {
+    S.ctl = c; document.body.classList.toggle('locked', !!c.lock);
+    updWho();
+    if ((c.follow || c.lock) && c.unit) {
+      const idx = units.findIndex((x) => x.id === c.unit), key = c.unit + '|' + c.follow + '|' + c.lock;
+      if (idx >= 0 && (key !== appliedKey || (c.lock && idx !== cur))) { appliedKey = key; show(idx, true, true); }
+    } else appliedKey = '';
+  }
+  function pollSync() {
+    if (!S.sid || !S.cls || document.hidden) return;
+    run('studentSync', S.cls).then((r) => { if (r && r.ok) applyCtl(r.ctl); }).catch(() => { /* 다음 번에 다시 */ });
+  }
+  setInterval(pollSync, 5000);
+
+  /* 학번·이름 입력 */
+  function gate() {
+    S.sid = ''; S.name = ''; S.cls = 0; S.st = {}; document.body.classList.remove('locked'); appliedKey = ''; updWho();
+    const g = el('div', 'gate');
+    g.innerHTML = '<form><h2>중학 수학 총정리</h2><p>학번과 이름을 입력하세요. 같은 학번·이름으로 다시 들어오면 저장한 내용을 불러옵니다.</p>' +
+      '<label>학번<input name="sid" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 30105"></label>' +
+      '<label>이름<input name="nm" lang="ko" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="15" placeholder="예: 홍길동 (한글로)" style="ime-mode:active"></label>' +
+      '<div class="msg" role="alert"></div><button class="go" type="submit">시작하기</button><button type="button" class="back">← 처음으로</button></form>';
+    document.body.append(g);
+    const f = g.querySelector('form'), msg = g.querySelector('.msg'), go = g.querySelector('.go');
+    g.querySelector('.back').addEventListener('click', () => { try { sessionStorage.removeItem('mode'); } catch (e) { /* 무시 */ } location.reload(); });
+    f.sid.focus();
+    f.sid.addEventListener('input', () => { f.sid.value = f.sid.value.replace(/[^0-9]/g, ''); if (f.sid.value.length >= 5) f.nm.focus(); });
+    const toKo = (e) => { if (e && e.isComposing) return; const v = f.nm.value; if (/[a-zA-Z]/.test(v)) { f.nm.value = HG.fromLatin(v); f.nm.setSelectionRange(f.nm.value.length, f.nm.value.length); } };
+    f.nm.addEventListener('input', toKo); f.nm.addEventListener('compositionend', () => toKo());
+    f.sid.addEventListener('keydown', (e) => { if (e.key === 'Enter' && f.sid.value) { e.preventDefault(); f.nm.focus(); } });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault(); msg.textContent = ''; go.disabled = true; go.textContent = '확인 중…';
+      run('login', f.sid.value, f.nm.value).then((r) => {
+        if (!r || !r.ok) { msg.textContent = (r && r.msg) || '확인하지 못했습니다.'; go.disabled = false; go.textContent = '시작하기'; return; }
+        S.sid = r.sid; S.name = r.name; S.cls = r.cls || 0; S.st = {};
+        Object.keys(r.state || {}).forEach((id) => { const u = units.find((x) => x.id === id); if (!u) return; const o = r.state[id], d = o.d || { c: -1, b: [] }; const base = stOf(u); base.c = d.c; base.b = defTerms(u).map((_, k) => (d.b && d.b[k]) || ''); base.s = o.s || null; });
+        g.remove(); updWho(); show(cur, false); pollSync();
+      }).catch((err) => { msg.textContent = (err && err.message && /Apps Script/.test(err.message)) ? err.message : '연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'; go.disabled = false; go.textContent = '시작하기'; });
+    });
+  }
+  function logout() { $('#main').innerHTML = ''; gate(); }
+
+  /* 한 단원 = 한 페이지 */
+  let cur = 0;
+  function show(n, scroll, force) {
+    n = Math.max(0, Math.min(units.length - 1, n));
+    if (S.ctl.lock && !force) { const t = units.findIndex((x) => x.id === S.ctl.unit); if (t >= 0 && n !== t) return; }
+    cur = n;
+    const u = units[cur], s = SESS[u.s - 1];
+    const main = $('#main'); main.innerHTML = '';
+    const page = el('section', 'page gsec'); page.dataset.s = u.s;
+    V = { id: u.id, busy: false, blanks: [] };
+    const ue = unitEl(u); page.append(ue);
+    const ex = exampleEl(u); if (ex) ue.append(ex);
+    ue.append(actionsEl(u));
+    const pg = el('div', 'pager');
+    const pv = el('button', 'pv', '← 이전'); pv.disabled = cur === 0; pv.addEventListener('click', () => show(cur - 1, true));
+    const nx = el('button', 'nx', cur === units.length - 1 ? '마지막 단원' : '다음 →'); nx.disabled = cur === units.length - 1; nx.addEventListener('click', () => show(cur + 1, true));
+    pg.append(pv, el('span', 'pn', `${cur + 1} / ${units.length}`), nx);
+    page.append(pg); main.append(page);
+    document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', String(i + 1 === u.s)));
+    $('#bar').dataset.s = u.s;
+    const chips = $('#chips'); chips.innerHTML = '';
+    units.filter((x) => x.s === u.s).forEach((x) => {
+      const c = el('a', 'chip' + (x === u ? ' on' : '') + (done[x.id] ? ' done' : ''), `<i>${x.no}</i>${fmt(x.title)}`);
+      c.href = '#' + x.id; c.dataset.id = x.id; c.dataset.s = x.s;
+      c.addEventListener('click', (e) => { e.preventDefault(); show(units.indexOf(x), true); });
+      chips.append(c);
+    });
+    const on = chips.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    clozeInit(ue, u); repaint(u); document.querySelectorAll('.chip').forEach((c) => markChip(c.dataset.id));
+    try { history.replaceState(null, '', '#' + u.id); } catch (e) { /* 무시 */ }
+    if (scroll) $('#bar').scrollIntoView ? window.scrollTo({ top: Math.max(0, main.offsetTop - $('#bar').offsetHeight - 4), behavior: 'auto' }) : 0;
+  }
+
+  function build() {
+    const bar = $('#tabs');
+    SESS.forEach((m) => {
+      const a = el('button', 'tab', `<b>${m.label}</b><span>${m.sub}</span>`); a.type = 'button'; a.setAttribute('role', 'tab');
+      a.addEventListener('click', () => show(units.findIndex((u) => u.s === m.n), true));
+      bar.append(a);
+    });
+    const hid = location.hash.slice(1);
+    const k = units.findIndex((u) => u.id === hid);
+    cur = k < 0 ? 0 : k;
+    gate();
+  }
+
+  /* 도구 */
+  const bigBtn = $('#bigBtn');
+  function setBig(v) { document.body.classList.toggle('big', v); bigBtn.setAttribute('aria-pressed', String(v)); store.set('big', v); }
+  bigBtn.addEventListener('click', () => setBig(!document.body.classList.contains('big')));
+  $('#resetBtn').addEventListener('click', () => {
+    done = {}; store.set('checked', done);
+    document.querySelectorAll('.unit').forEach((u) => { u.classList.remove('isdone'); const c = u.querySelector('input[type=checkbox]'); if (c) c.checked = false; });
+    document.querySelectorAll('.chip').forEach((c) => c.classList.remove('done'));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, select') || document.querySelector('.gate')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, true); }
+  });
+
+/* ───── 체험 장치 ───── */
+  const WIDGETS = {};
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+  WIDGETS.dice = (box) => {
+    box.innerHTML = '<h4>주사위 두 개를 던질 때, 눈의 합의 확률</h4><div class="wgrid"><div id="dgrid"></div><div><div class="sums" id="dsums" role="group" aria-label="눈의 합 선택"></div><div class="readout" id="dread"></div></div></div>';
+    const grid = box.querySelector('#dgrid'), sums = box.querySelector('#dsums'), read = box.querySelector('#dread');
+    let sel = 7;
+    const draw = () => {
+      let h = '<table class="dice" aria-label="두 주사위의 36가지 경우"><tr><th></th>' + [1, 2, 3, 4, 5, 6].map((x) => `<th>${x}</th>`).join('') + '</tr>';
+      let cnt = 0;
+      for (let a = 1; a <= 6; a++) {
+        h += `<tr><th>${a}</th>`;
+        for (let b = 1; b <= 6; b++) { const on = a + b === sel; if (on) cnt++; h += `<td class="${on ? 'on' : ''}">${a + b}</td>`; }
+        h += '</tr>';
+      }
+      grid.innerHTML = h + '</table>';
+      const g = gcd(cnt, 36);
+      read.innerHTML = `<div>가로: 첫째 주사위 · 세로: 둘째 주사위 (칸의 숫자는 두 눈의 합)</div><div class="big">합이 ${sel}일 확률 = ${cnt}/36${g > 1 ? ' = ' + cnt / g + '/' + 36 / g : ''}</div><div>경우의 수 ${cnt}가지 ÷ 모든 경우 36가지</div><div>합이 ${sel}이 <b>아닐</b> 확률(여사건) = 1 − ${cnt}/36 = ${36 - cnt}/36</div>`;
+      sums.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === sel)));
+    };
+    for (let v = 2; v <= 12; v++) {
+      const b = el('button', '', v); b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { sel = v; draw(); });
+      sums.append(b);
+    }
+    draw();
+  };
+
+  WIDGETS.parabola = (box) => {
+    box.innerHTML = `<h4>이차함수 y = a(x − p)<sup>2</sup> + q 를 직접 움직여 보세요</h4>
+      <div class="ctl">
+        <label>a <input type="range" id="pa" min="-3" max="3" step="0.5" value="1"><output id="pao"></output></label>
+        <label>p <input type="range" id="pp" min="-4" max="4" step="1" value="1"><output id="ppo"></output></label>
+        <label>q <input type="range" id="pq" min="-5" max="5" step="1" value="-2"><output id="pqo"></output></label>
+      </div>
+      <div class="wgrid"><figure style="padding:6px"><div id="pfig"></div></figure><div class="readout" id="pread"></div></div>`;
+    const ia = box.querySelector('#pa'), ip = box.querySelector('#pp'), iq = box.querySelector('#pq');
+    const num = (v) => (Math.round(v * 100) / 100).toString().replace('-', '−');
+    const draw = () => {
+      let a = +ia.value, p = +ip.value, q = +iq.value;
+      if (a === 0) a = 0.5;
+      box.querySelector('#pao').textContent = num(a); box.querySelector('#ppo').textContent = num(p); box.querySelector('#pqo').textContent = num(q);
+      const u = 22, ox = 150, oy = 150, S = 300;
+      const X = (x) => ox + u * x, Y = (y) => oy - u * y;
+      let s = '';
+      for (let i = -6; i <= 6; i++) { s += `<line class="gr" x1="${X(i)}" y1="0" x2="${X(i)}" y2="${S}"/><line class="gr" x1="0" y1="${Y(i)}" x2="${S}" y2="${Y(i)}"/>`; }
+      s += `<line class="k" x1="0" y1="${oy}" x2="${S}" y2="${oy}"/><line class="k" x1="${ox}" y1="0" x2="${ox}" y2="${S}"/>`;
+      s += `<text class="tm" x="${S - 8}" y="${oy + 14}">x</text><text class="tm" x="${ox + 8}" y="12">y</text>`;
+      s += `<line class="d" x1="${X(p)}" y1="0" x2="${X(p)}" y2="${S}"/>`;
+      let d = '';
+      for (let x = -6.8; x <= 6.8; x += 0.1) { const y = a * (x - p) * (x - p) + q; d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1); }
+      s += `<path class="${a > 0 ? 'b' : 'r'}" d="${d}"/>`;
+      s += `<circle class="dotr" cx="${X(p)}" cy="${Y(q)}" r="4.5"/>`;
+      const ys = a * p * p + q;
+      if (Math.abs(Y(ys) - oy) < 140 && Math.abs(X(0) - ox) < 1) s += `<circle class="dotg" cx="${ox}" cy="${Y(ys)}" r="3.5"/>`;
+      const disc = -q / a;
+      if (disc >= 0) { const r1 = p - Math.sqrt(disc), r2 = p + Math.sqrt(disc); [r1, r2].forEach((r) => { if (Math.abs(r) < 6.8) s += `<circle class="dotg" cx="${X(r)}" cy="${oy}" r="3.5"/>`; }); }
+      box.querySelector('#pfig').innerHTML = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="이차함수 그래프">${s}</svg>`;
+      const b = -2 * a * p, c = a * p * p + q;
+      const sgn = (v) => (v < 0 ? '− ' + num(-v) : '+ ' + num(v));
+      const co = (v) => (v === 1 ? '' : v === -1 ? '−' : num(v));
+      let roots = '';
+      if (disc > 0) roots = `x절편 ${num(p - Math.sqrt(disc))}, ${num(p + Math.sqrt(disc))} (두 점에서 만남)`;
+      else if (disc === 0) roots = `x절편 ${num(p)} (x축에 접함)`; else roots = 'x축과 만나지 않음';
+      box.querySelector('#pread').innerHTML = `<div class="big">y = ${co(a)}${p === 0 ? 'x' : '(x ' + sgn(-p) + ')'}<sup>2</sup> ${q === 0 ? '' : sgn(q)}</div>
+        <div>전개하면 y = ${co(a)}x<sup>2</sup> ${b === 0 ? '' : sgn(b) + 'x '} ${c === 0 ? '' : sgn(c)}</div>
+        <div>꼭짓점 <b>(${num(p)}, ${num(q)})</b> · 축 <b>x = ${num(p)}</b></div>
+        <div>${a > 0 ? '아래로 볼록 → 최솟값 ' + num(q) + ' (x = ' + num(p) + ')' : '위로 볼록 → 최댓값 ' + num(q) + ' (x = ' + num(p) + ')'}</div>
+        <div>y절편 ${num(c)} · ${roots}</div>
+        <div>|a|가 클수록 폭이 좁아집니다. 지금 |a| = ${num(Math.abs(a))}</div>`;
+    };
+    [ia, ip, iq].forEach((i) => i.addEventListener('input', draw));
+    draw();
+  };
+
+  /* 시작 */
+  setBig(!!store.get('big', false));
+  build();
+})();
+
+</script>
+<script type="text/plain" id="app-teacher">
+(function () {
+  const SESS = [
+    { n: 1, label: '중1', grade: '중학교 1학년', sub: '수와 식 · 함수 · 도형 · 통계', note: '소인수분해에서 입체도형, 도수분포까지' },
+    { n: 2, label: '중2', grade: '중학교 2학년', sub: '순환소수 · 일차함수 · 삼각형 · 확률', note: '식의 계산에서 닮음, 피타고라스, 확률까지' },
+    { n: 3, label: '중3', grade: '중학교 3학년', sub: '제곱근 · 이차함수 · 삼각비 · 원', note: '인수분해에서 이차함수, 원의 성질, 산포도까지' },
+  ];
+  const TAGS = { d: '정의', p: '성질', f: '공식', w: '주의', n: '참고', e: '예' };
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+
+  const SUPU = '⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ', SUPN = '0123456789n', SUBU = '₀₁₂₃₄₅₆₇₈₉ₙ';
+  const UFR = { '½': '1|2', '⅓': '1|3', '⅔': '2|3', '¼': '1|4', '¾': '3|4', '⅕': '1|5', '⅙': '1|6', '⅛': '1|8' };
+  const fmt = (s) => {
+    let h = String(s)
+      .replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>')
+      .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+      .replace(new RegExp(`[${SUPU}]+`, 'g'), (m) => `<sup>${[...m].map((c) => SUPN[SUPU.indexOf(c)]).join('')}</sup>`)
+      .replace(new RegExp(`[${SUBU}]+`, 'g'), (m) => `<sub>${[...m].map((c) => SUPN[SUBU.indexOf(c)]).join('')}</sub>`)
+      .replace(/[½⅓⅔¼¾⅕⅙⅛]/g, (m) => `⟦${UFR[m]}⟧`)
+      .replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="fr"><i>$1</i><b>$2</b></span>\u2060');
+    // 제곱근: √(식) → 식 위에 줄, √3·√a² 처럼 붙은 것도 줄
+    h = h.replace(/√\(((?:[^()]|\([^()]*\))*)\)/g, '<span class="rad">√<span class="rv">$1</span></span>')
+      .replace(/√([0-9a-zA-Zπ]+(?:<sup>[^<]*<\/sup>)?)/g, '<span class="rad">√<span class="rv">$1</span></span>');
+    return h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/==(.+?)==/g, '<mark>$1</mark>');
+  };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } },
+  };
+  let done = {};
+  const units = window.UNITS || [];
+  const MC = window.MC || [];
+
+  /* 줄바꿈 정리: 문장마다 줄 나눔, 연산자·동그라미 숫자·끝 구절은 떨어지지 않게 묶음 */
+  const lay = (h) => {
+    h = h.replace(/([.?!])[ \t]+(?=\S)(?!<\/)(?![^<]*>)/g, '$1<br>');
+    const OP = '=+−×÷≤≥≠→∽≡';
+    const txt = (s, f) => s.split(/(<[^>]*>)/).map((p, i) => (i % 2 ? p : f(p))).join('');
+    h = h.split('<br>').map((seg) => {
+      let cut = -1, inTag = false;
+      for (let i = 0; i < seg.length - 1; i++) {
+        const c = seg[i];
+        if (c === '<') inTag = true; else if (c === '>') inTag = false;
+        else if (!inTag && c === ',' && seg[i + 1] === ' ') cut = i;
+      }
+      if (cut < 0) return seg;
+      const cl = seg.slice(cut + 2), plain = cl.replace(/<[^>]*>/g, '');
+      const o = (cl.match(/<[a-z][^>]*>/gi) || []).length, c = (cl.match(/<\/[a-z]+>/gi) || []).length;
+      if (!plain.trim() || plain.length > 22 || o !== c) return seg;
+      return `${seg.slice(0, cut + 2)}<span class="nb">${cl}</span>`;
+    }).join('<br>');
+    h = txt(h, (t) => t
+      .replace(new RegExp(`[ \\t]+([${OP}])(?=[ \\t]|$)`, 'g'), '\u00a0$1')
+      .replace(new RegExp(`([${OP}])[ \\t]+`, 'g'), '$1\u00a0\u2060')
+      .replace(/([①-⑳]\s*[^①-⑳\s][^①-⑳]*?)(\s*)(?=[①-⑳]|$)/g, '<span class="nb">$1</span>$2'));
+    return h.replace(/((?:[^\s<>\u2060]+\u00a0\u2060?)*)(<span class="fr">.*?<\/span>)\u2060?([^\s<>,.]*)/g, '<span class="nw">$1$2$3</span>');
+  };
+  function itemHTML(it) {
+    if (it[0] === 'd' && cloze) {
+      const all = termsOf(it[1]).join('\u0001');
+      const enc = encodeURIComponent(all);
+      it = [it[0], String(it[1]).replace(/\*\*(.+?)\*\*/g, (m, t) => `<span class="cz" data-term="${encodeURIComponent(t)}" data-all="${enc}"></span>`), it[2]];
+    }
+    const [t, text, sub] = it;
+    if (t === 't') {
+      let h = '<div class="tbl"><table><thead><tr>' + text.h.map((x) => `<th>${fmt(x)}</th>`).join('') + '</tr></thead><tbody>';
+      h += text.r.map((r) => '<tr>' + r.map((x) => `<td>${fmt(x)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+      return `<li class="t-n" style="grid-template-columns:1fr">${h}</li>`;
+    }
+    let h = `<li class="t-${t}"><span class="tag">${TAGS[t] || ''}</span><div class="tx">${t === 'f' ? '<span class="hl">' : ''}${lay(fmt(text))}${t === 'f' ? '</span>' : ''}`;
+    if (sub && sub.length) h += '<ul>' + sub.map((x) => `<li>${fmt(x)}</li>`).join('') + '</ul>';
+    return h + '</div></li>';
+  }
+
+  function figHTML(key) {
+    const f = (window.FIGS || {})[key];
+    if (!f) return '';
+    let svg = f[0]();
+    const w = +(/viewBox="0 0 (\d+)/.exec(svg) || [0, 400])[1];
+    svg = svg.replace('<svg ', `<svg style="max-width:${Math.min(460, Math.round(w * 1.3))}px" `);
+    return `<figure>${svg}<figcaption>${fmt(f[1])}</figcaption></figure>`;
+  }
+
+  function unitEl(u) {
+    const a = el('article', 'unit' + (done[u.id] ? ' isdone' : ''));
+    a.id = u.id;
+    const head = el('div', 'uhead');
+    head.append(el('span', 'no', u.no), el('h3', '', fmt(u.title)));
+    const lab = el('label', 'done');
+    const cb = el('input'); cb.type = 'checkbox'; cb.id = 'cb-' + u.id; cb.checked = !!done[u.id];
+    cb.addEventListener('change', () => {
+      done[u.id] = cb.checked; if (!cb.checked) delete done[u.id];
+      saveProg(); a.classList.toggle('isdone', cb.checked); updClassBadges();
+      const c = document.querySelector(`.chip[data-id="${u.id}"]`); if (c) c.classList.toggle('done', cb.checked);
+    });
+    lab.append(cb, document.createTextNode('설명 완료'));
+    head.append(lab);
+    a.append(head);
+    const body = el('div', 'ubody' + (u.figs && u.figs.length ? ' hasfig' : ''));
+    body.append(el('ul', 'items', u.items.map(itemHTML).join('')));
+    if (u.figs && u.figs.length) body.append(el('div', 'figs', u.figs.map(figHTML).join('')));
+    if (u.widget && WIDGETS[u.widget]) { const w = el('div', 'widget'); body.append(w); WIDGETS[u.widget](w); }
+    a.append(body);
+    return a;
+  }
+
+  /* 용어 빈칸 */
+  let cloze = store.get('tcloze', true);
+  const termsOf = (t) => [...String(t).matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]);
+  const defTerms = (u) => u.items.filter((it) => it[0] === 'd').flatMap((it) => termsOf(it[1]));
+  const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const seeded = (arr, seed) => arr.map((x, i) => [hash(String(x) + seed + i), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  function optionsFor(u, term, itemTerms) {
+    const ban = new Set(itemTerms);
+    const own = defTerms(u).filter((t) => !ban.has(t));
+    const grade = units.filter((x) => x.s === u.s && x !== u).flatMap(defTerms).filter((t) => !ban.has(t) && !own.includes(t));
+    const pick = [...new Set([...seeded(own, term), ...seeded(grade, term)])].slice(0, 3);
+    return seeded([term, ...pick], 'o' + term);
+  }
+  /* 교사용 빈칸: 누르면 정답이 보이고, 다시 누르면 가려집니다 */
+  let czTotal = 0, czShown = 0;
+  function clozeInit(root, u) {
+    const nodes = root.querySelectorAll('.cz');
+    czTotal = nodes.length; czShown = 0;
+    nodes.forEach((n) => {
+      const term = decodeURIComponent(n.dataset.term);
+      const b = el('button', 'czb', ''); b.type = 'button'; n.append(b);
+      { const ops = optionsFor(u, term, decodeURIComponent(n.dataset.all).split('\u0001')).concat([term]); const w = Math.max(...ops.map((t) => Array.from(String(t).replace(/<[^>]*>|[*$^_{}\\]/g, '')).length)); b.style.width = `${Math.max(w, 3) + 2.8}em`; }
+      const paint = () => { const on = n.classList.contains('reveal'); b.innerHTML = on ? fmt(term) : '&nbsp;&nbsp;&nbsp;&nbsp;'; };
+      n._toggle = (v) => {
+        const on = v === undefined ? !n.classList.contains('reveal') : v;
+        n.classList.toggle('reveal', on); paint(); czShown = root.querySelectorAll('.cz.reveal').length; updCount();
+      };
+      b.addEventListener('click', (e) => { e.stopPropagation(); n._toggle(); });
+      paint();
+    });
+    updCount();
+  }
+  function updCount() { const c = $('#czc'); if (c) c.textContent = czTotal ? `공개한 빈칸 ${czShown} / ${czTotal}` : ''; }
+  function revealAll(on) {
+    document.querySelectorAll('.unit .cz').forEach((n) => n._toggle && n._toggle(on));
+    const eb = document.querySelector('.example .tbtn');
+    if (eb && (eb.textContent === '정답 보기') === on) eb.click();
+  }
+  document.addEventListener('click', () => { document.querySelectorAll('.czl').forEach((x) => x.remove()); document.querySelectorAll('.cz.open').forEach((x) => x.classList.remove('open')); });
+
+  /* ───── 교사용: 서버 연결 · 반 · 진도 ───── */
+  const T = { token: '', cls: 1, progress: {}, key: {}, live: null, ctl: {} };
+  const CLASSES = 10;
+  const run = (fn, ...args) => new Promise((res, rej) => {
+    if (!window.google || !google.script || !google.script.run) { rej(new Error('Apps Script 웹앱에서 열어야 합니다.')); return; }
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+  const tstore = {
+    get() { try { return sessionStorage.getItem('tt') || ''; } catch (e) { return ''; } },
+    set(v) { try { v ? sessionStorage.setItem('tt', v) : sessionStorage.removeItem('tt'); } catch (e) { /* 무시 */ } },
+  };
+  function loadDone() { done = {}; ((T.progress[T.cls] || {}).done || []).forEach((id) => { done[id] = true; }); }
+  let saveTimer = 0, saveState = '';
+  function setSaveState(t) { saveState = t; const s = $('#savest'); if (s) s.textContent = t; }
+  function saveProg() {
+    clearTimeout(saveTimer);
+    const cls = T.cls, last = units[cur] ? units[cur].id : '';
+    const ids = units.map((u) => u.id).filter((id) => done[id]);
+    T.progress[cls] = { last, done: ids };
+    setSaveState('저장 중…');
+    saveTimer = setTimeout(() => {
+      run('teacherSaveProgress', T.token, cls, last, ids).then((r) => {
+        if (r && r.ok) setSaveState('저장됨 ' + new Date().toTimeString().slice(0, 8));
+        else if (r && r.relogin) { setSaveState('다시 로그인이 필요합니다'); gate(); }
+        else setSaveState('저장 실패: ' + ((r && r.msg) || ''));
+      }).catch(() => setSaveState('저장 실패(연결 확인)'));
+    }, 700);
+  }
+  /* 학생 화면 연동: 따라오기 · 잠금 */
+  let ctlTimer = 0;
+  const ctlOf = (c) => (T.ctl[c] = T.ctl[c] || { follow: false, lock: false });
+  function publishCtl() {
+    if (!T.token) return;
+    clearTimeout(ctlTimer);
+    const cls = T.cls, u = units[cur], c = ctlOf(cls);
+    ctlTimer = setTimeout(() => {
+      run('teacherSetControl', T.token, cls, u ? u.id : '', c.follow, c.lock).then((r) => { if (r && r.relogin) gate(); }).catch(() => { /* 다음 이동 때 다시 보냄 */ });
+    }, 250);
+  }
+  function updCtlButtons() {
+    const c = ctlOf(T.cls), f = $('#bfollow'), l = $('#block');
+    if (!f || !l) return;
+    f.setAttribute('aria-pressed', String(c.follow)); l.setAttribute('aria-pressed', String(c.lock));
+    f.textContent = c.follow ? `▶ ${T.cls}반 따라오는 중` : `▶ ${T.cls}반 따라오기`;
+    l.textContent = c.lock ? `🔒 ${T.cls}반 잠금 중` : `🔓 ${T.cls}반 잠금`;
+  }
+  function updClassBadges() {
+    document.querySelectorAll('.cbtn').forEach((b) => {
+      const c = +b.dataset.c, d = ((c === T.cls ? Object.keys(done).length : ((T.progress[c] || {}).done || []).length));
+      b.querySelector('small').textContent = d + '/' + units.length;
+    });
+  }
+  function buildClassBar() {
+    const bar = $('#classes'); bar.innerHTML = '';
+    for (let c = 1; c <= CLASSES; c++) {
+      const b = el('button', 'cbtn', `<b>${c}반</b><small>0/${units.length}</small>`); b.type = 'button'; b.dataset.c = c;
+      b.addEventListener('click', () => setClass(c));
+      bar.append(b);
+    }
+    const f = el('button', 'ctlbtn', ''); f.id = 'bfollow'; f.type = 'button';
+    f.title = '켜 두면 이 반 학생 화면이 내가 보는 단원으로 따라옵니다';
+    f.addEventListener('click', () => { const c = ctlOf(T.cls); c.follow = !c.follow; updCtlButtons(); publishCtl(); });
+    const l = el('button', 'ctlbtn lockbtn', ''); l.id = 'block'; l.type = 'button';
+    l.title = '켜 두면 이 반 학생이 다른 단원으로 넘어가지 못하고 내가 보는 단원에 고정됩니다';
+    l.addEventListener('click', () => { const c = ctlOf(T.cls); c.lock = !c.lock; updCtlButtons(); publishCtl(); });
+    bar.append(f, l);
+    const st = el('span', 'savest'); st.id = 'savest'; st.textContent = saveState; bar.append(st);
+    const out = el('button', 'obtn', '나가기'); out.type = 'button';
+    out.addEventListener('click', () => { tstore.set(''); try { sessionStorage.removeItem('mode'); } catch (e) { /* 무시 */ } location.reload(); });
+    bar.append(out);
+  }
+  function setClass(c, first) {
+    T.cls = c; T.live = null; loadDone();
+    document.querySelectorAll('.cbtn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.c === c)));
+    updClassBadges(); updCtlButtons();
+    const last = (T.progress[c] || {}).last; const k = units.findIndex((u) => u.id === last);
+    try { sessionStorage.setItem('tc', String(c)); } catch (e) { /* 무시 */ }
+    show(k < 0 ? 0 : k, !first);
+    pollLive();
+  }
+
+  /* 예시 문제: 정답은 눌러서 확인 */
+  function exampleEl(u) {
+    const m = (window.EX || {})[u.id], k = T.key[u.id];
+    if (!m) return null;
+    const box = el('div', 'example');
+    const h = el('h4', '', '<span>예시 문제</span>');
+    const show1 = el('button', 'tbtn', '정답 보기'); show1.type = 'button'; show1.style.marginLeft = '8px';
+    h.append(show1); box.append(h);
+    const card = el('div', 'mq');
+    card.append(el('div', 'qt', `<span>${fmt(m.q)}</span>`));
+    const opts = el('div', 'opts');
+    m.o.forEach((t, i) => opts.append(el('div', 'opt', `<b>${'①②③④⑤'[i]}</b><span>${fmt(t)}</span>`)));
+    card.append(opts); box.append(card);
+    let open = false;
+    card.style.cursor = 'pointer'; card.addEventListener('click', () => show1.click());
+    show1.addEventListener('click', (e) => {
+      e.stopPropagation();
+      open = !open; show1.textContent = open ? '정답 숨기기' : '정답 보기';
+      opts.querySelectorAll('.opt').forEach((x, i) => x.classList.toggle('ok', open && k && i === k.a));
+      const w = card.querySelector('.why'); if (w) w.remove();
+      if (open && k) card.append(el('div', 'why', `<b>정답 ${'①②③④⑤'[k.a]}</b> ${fmt(k.e)}`));
+    });
+    return box;
+  }
+
+  /* ───── 실시간 답안 (제출 전 선택도 보임) ───── */
+  function liveEl() {
+    const box = el('section', 'live'); box.id = 'live';
+    box.innerHTML = '<h3>실시간 학생 답안 <span class="liveno"></span><button type="button" class="tbtn liveall"></button></h3>' +
+      '<div class="livesum"></div>' +
+      '<div class="livewrap"><table class="lt"><thead></thead><tbody></tbody></table></div>' +
+      '<h3 class="progh">진행 상황</h3>' +
+      '<div class="livewrap"><table class="lp"><thead></thead><tbody></tbody></table></div>' +
+      '<p class="livenote"></p>';
+    box.querySelector('.liveall').addEventListener('click', () => { T.liveAll = !T.liveAll; T.live = null; renderLive(); pollLive(); });
+    return box;
+  }
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function renderLive() {
+    const box = $('#live'); if (!box) return;
+    const d = T.live, u = units[cur], k = T.key[u.id], terms = defTerms(u), nb = terms.length, m = (window.EX || {})[u.id];
+    box.querySelector('.liveno').textContent = (T.liveAll ? '전체' : `${T.cls}반`) + ` · ${u.no} ${u.title}` + (d ? ` · ${d.now} 갱신` : '');
+    const ab = box.querySelector('.liveall'); ab.textContent = T.liveAll ? `${T.cls}반만 보기` : '전체 학생 보기';
+    const tb = box.querySelector('.lt tbody'), pb = box.querySelector('.lp tbody'); tb.innerHTML = ''; pb.innerHTML = '';
+    box.querySelector('.lt thead').innerHTML = '<tr>' + (T.liveAll ? '<th>반</th>' : '') + '<th>번호</th><th>이름</th><th>문제 선택</th>' +
+      terms.map((t, i) => `<th class="bl">빈칸 ${i + 1}<small>${fmt(t)}</small></th>`).join('') + '<th>제출</th></tr>';
+    box.querySelector('.lp thead').innerHTML = '<tr>' + (T.liveAll ? '<th>반</th>' : '') + '<th>번호</th><th>이름</th><th>문제 정답</th><th>푼 문제</th><th>용어 정답</th><th>단원별 진행 (' + units.length + '단원)</th></tr>';
+    if (!d) { box.querySelector('.livesum').textContent = '불러오는 중…'; return; }
+    const on = d.rows.filter((r) => !r.absent);
+    let ans = 0, good = 0;
+    d.rows.forEach((r) => {
+      const cls0 = T.liveAll ? `<td>${r.cls || '?'}</td>` : '';
+      const idn = `${cls0}<td>${r.num || ''}</td><td>${esc(r.name)}${r.absent ? ' <em>미접속</em>' : ''}</td>`;
+      if (r.absent) {
+        tb.append(Object.assign(el('tr', 'absent'), { innerHTML: idn + `<td></td>${terms.map(() => '<td></td>').join('')}<td></td>` }));
+        pb.append(Object.assign(el('tr', 'absent'), { innerHTML: idn + `<td></td><td></td><td></td><td><div class="strip">${units.map(() => '<i class="n"></i>').join('')}</div></td>` }));
+        return;
+      }
+      const c = r.c[cur] || 0, ok = r.ok[cur], sub = r.sub[cur];
+      if (c) { ans++; if (ok === 1) good++; }
+      const qcell = c ? `<span class="${ok === 1 ? 'o' : 'x'}"><b>${'①②③④⑤'[c - 1]}</b> ${m ? fmt(m.o[c - 1]) : ''} ${ok === 1 ? '✓' : '✗'}</span>` : '<span class="n">–</span>';
+      const bcells = terms.map((t, i) => { const v = (d.uid === u.id ? (r.b || []) : [])[i]; return v ? `<td class="${v === t ? 'o' : 'x'}">${fmt(v)} ${v === t ? '✓' : '✗'}</td>` : '<td class="n">–</td>'; }).join('');
+      const subc = sub ? '<td class="o">제출</td>' : ((c || (r.bf[cur] > 0)) ? '<td class="n">작성 중</td>' : '<td class="n">–</td>');
+      tb.append(Object.assign(el('tr', sub ? '' : 'draft'), { innerHTML: idn + `<td>${qcell}</td>${bcells}${subc}` }));
+      const right = r.ok.filter((x) => x === 1).length, did = r.c.filter((x) => x > 0).length, tr2 = r.bk.reduce((s, x) => s + x, 0);
+      const strip = units.map((x, i) => `<i class="${r.ok[i] === 1 ? 'o' : r.ok[i] === 2 ? 'x' : 'n'}${r.sub[i] ? '' : ' un'}${i === cur ? ' cur' : ''}" title="${x.no} ${x.title}"></i>`).join('');
+      pb.append(Object.assign(el('tr', ''), { innerHTML: idn + `<td>${right}</td><td>${did}</td><td>${tr2}</td><td><div class="strip">${strip}</div></td>` }));
+    });
+    box.querySelector('.livesum').innerHTML = on.length
+      ? `접속 <b>${on.length}</b>명 · 이 단원 문제 선택 <b>${ans}</b>명 · 정답 <b>${good}</b>명` + (ans ? ` (${Math.round(good / ans * 100)}%)` : '')
+      : '아직 접속한 학생이 없습니다.';
+    if (d.unknown && !T.liveAll) box.querySelector('.livesum').innerHTML += ` · <em>반을 알 수 없는 학생 ${d.unknown}명은 「전체 학생 보기」</em>`;
+    box.querySelector('.livenote').textContent = '5초마다 자동으로 새로 고칩니다. 학생이 제출하지 않아도 지금 고른 보기와 용어가 위 표에 보입니다(연한 줄 = 제출 전). 초록 ✓ = 정답, 빨강 ✗ = 오답. 단원을 넘기면 그 단원의 선택이 보입니다.';
+  }
+  let polling = false, again = false;
+  function pollLive() {
+    if (!T.token) return;
+    if (polling) { again = true; return; }
+    polling = true; const c = T.cls, all = !!T.liveAll, uid = units[cur] ? units[cur].id : '';
+    run('teacherLive', T.token, c, all, uid).then((r) => {
+      polling = false;
+      if (r && r.relogin) { gate(); return; }
+      if (r && r.ok && c === T.cls && all === !!T.liveAll && uid === (units[cur] || {}).id) { r.uid = uid; T.live = r; renderLive(); }
+      if (again) { again = false; pollLive(); }
+    }).catch(() => { polling = false; again = false; });
+  }
+  setInterval(() => { if (!document.hidden) pollLive(); }, 5000);
+
+  /* 비밀번호 */
+  function gate(msg0) {
+    T.token = ''; tstore.set('');
+    if (document.querySelector('.gate')) return;
+    const g = el('div', 'gate');
+    g.innerHTML = '<form><h2>교사용</h2><p>스프레드시트 메뉴에서 정한 비밀번호를 입력하세요.</p>' +
+      '<label>비밀번호<input name="pw" type="password" autocomplete="current-password"></label>' +
+      '<div class="msg" role="alert"></div><button class="go" type="submit">들어가기</button><button type="button" class="back">← 처음으로</button></form>';
+    document.body.append(g);
+    const f = g.querySelector('form'), msg = g.querySelector('.msg'), go = g.querySelector('.go');
+    g.querySelector('.back').addEventListener('click', () => { tstore.set(''); try { sessionStorage.removeItem('mode'); } catch (e) { /* 무시 */ } location.reload(); });
+    msg.textContent = msg0 || ''; f.pw.focus();
+    f.addEventListener('submit', (e) => {
+      e.preventDefault(); msg.textContent = ''; go.disabled = true; go.textContent = '확인 중…';
+      run('teacherLogin', f.pw.value).then((r) => {
+        if (!r || !r.ok) { msg.textContent = (r && r.msg) || '확인하지 못했습니다.'; go.disabled = false; go.textContent = '들어가기'; return; }
+        g.remove();
+        try { enter(r); } catch (e2) { console.error(e2); const b = document.getElementById('errbar'); if (b) { b.style.display = 'block'; b.textContent = '교사용 화면 오류: ' + e2.message; } }
+      }).catch((err) => { msg.textContent = (err && /Apps Script/.test(err.message || '')) ? err.message : '연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'; go.disabled = false; go.textContent = '들어가기'; });
+    });
+  }
+  function enter(r) {
+    T.token = r.token; tstore.set(r.token); T.progress = r.progress || {}; T.key = r.key || {}; T.ctl = {}; Object.keys(r.ctl || {}).forEach((k) => { T.ctl[k] = { follow: !!r.ctl[k].follow, lock: !!r.ctl[k].lock }; });
+    let c = 1; try { c = +sessionStorage.getItem('tc') || 1; } catch (e) { /* 무시 */ }
+    buildClassBar();
+    setClass(Math.min(CLASSES, Math.max(1, c)), true);
+  }
+
+  /* 한 단원 = 한 페이지 */
+  let cur = 0, first_ = true;
+  function show(n, scroll) {
+    cur = Math.max(0, Math.min(units.length - 1, n));
+    const u = units[cur], s = SESS[u.s - 1];
+    const main = $('#main'); main.innerHTML = '';
+    const page = el('section', 'page gsec'); page.dataset.s = u.s;
+    const ue = unitEl(u); page.append(ue);
+    const ex = exampleEl(u); if (ex) ue.append(ex);
+    const pg = el('div', 'pager');
+    const pv = el('button', 'pv', '← 이전'); pv.disabled = cur === 0; pv.addEventListener('click', () => show(cur - 1, true));
+    const nx = el('button', 'nx', cur === units.length - 1 ? '마지막 단원' : '다음 →'); nx.disabled = cur === units.length - 1; nx.addEventListener('click', () => show(cur + 1, true));
+    pg.append(pv, el('span', 'pn', `${cur + 1} / ${units.length}`), nx);
+    page.append(pg); page.append(liveEl()); main.append(page);
+    document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', String(i + 1 === u.s)));
+    $('#bar').dataset.s = u.s;
+    const chips = $('#chips'); chips.innerHTML = '';
+    units.filter((x) => x.s === u.s).forEach((x) => {
+      const c = el('a', 'chip' + (x === u ? ' on' : '') + (done[x.id] ? ' done' : ''), `<i>${x.no}</i>${fmt(x.title)}`);
+      c.href = '#' + x.id; c.dataset.id = x.id; c.dataset.s = x.s;
+      c.addEventListener('click', (e) => { e.preventDefault(); show(units.indexOf(x), true); });
+      chips.append(c);
+    });
+    const on = chips.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (cloze) clozeInit(ue, u);
+    renderLive(); pollLive();
+    { const ab = [...document.querySelectorAll('.tbtn')].find((x) => /답 모두/.test(x.textContent)); if (ab) ab.textContent = '답 모두 보기'; }
+    publishCtl();
+    if (T.token && !first_) saveProg();
+    first_ = false;
+    try { history.replaceState(null, '', '#' + u.id); } catch (e) { /* 무시 */ }
+    if (scroll) $('#bar').scrollIntoView ? window.scrollTo({ top: Math.max(0, main.offsetTop - $('#bar').offsetHeight - 4), behavior: 'auto' }) : 0;
+  }
+
+  function build() {
+    const bar = $('#tabs');
+    SESS.forEach((m) => {
+      const a = el('button', 'tab', `<b>${m.label}</b><span>${m.sub}</span>`); a.type = 'button'; a.setAttribute('role', 'tab');
+      a.addEventListener('click', () => show(units.findIndex((u) => u.s === m.n), true));
+      bar.append(a);
+    });
+    const back = tstore.get();
+    if (!back) { gate(); return; }
+    run('teacherResume', back).then((r) => { if (r && r.ok) enter(r); else gate(); }).catch(() => gate());
+  }
+
+  /* 도구 */
+  const bigBtn = $('#bigBtn');
+  function setBig(v) { document.body.classList.toggle('big', v); bigBtn.setAttribute('aria-pressed', String(v)); store.set('big', v); }
+  bigBtn.addEventListener('click', () => setBig(!document.body.classList.contains('big')));
+  $('#resetBtn').addEventListener('click', () => {
+    const rb = $('#resetBtn');
+    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = `${T.cls}반 진도를 지웁니다 — 한 번 더 누르세요`; setTimeout(() => { rb.dataset.arm = ''; rb.textContent = '이 반 진도 지우기'; }, 3500); return; }
+    rb.dataset.arm = ''; rb.textContent = '이 반 진도 지우기';
+    done = {}; saveProg(); updClassBadges();
+    document.querySelectorAll('.unit').forEach((u) => { u.classList.remove('isdone'); const c = u.querySelector('input[type=checkbox]'); if (c) c.checked = false; });
+    document.querySelectorAll('.chip').forEach((c) => c.classList.remove('done'));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, true); }
+  });
+  const czBtn = el('button', 'tbtn', '용어 빈칸'); czBtn.type = 'button';
+  czBtn.setAttribute('aria-pressed', String(cloze));
+  czBtn.addEventListener('click', () => { cloze = !cloze; store.set('tcloze', cloze); czBtn.setAttribute('aria-pressed', String(cloze)); show(cur, false); });
+  bigBtn.after(czBtn);
+  const allBtn = el('button', 'tbtn', '답 모두 보기'); allBtn.type = 'button'; let allOn = false;
+  allBtn.addEventListener('click', () => { allOn = !allOn; allBtn.textContent = allOn ? '답 모두 가리기' : '답 모두 보기'; revealAll(allOn); });
+  czBtn.after(allBtn);
+  const czc = el('span', 'czcount'); czc.id = 'czc'; bigBtn.parentNode.append(czc);
+
+
+/* ───── 체험 장치 ───── */
+  const WIDGETS = {};
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+  WIDGETS.dice = (box) => {
+    box.innerHTML = '<h4>주사위 두 개를 던질 때, 눈의 합의 확률</h4><div class="wgrid"><div id="dgrid"></div><div><div class="sums" id="dsums" role="group" aria-label="눈의 합 선택"></div><div class="readout" id="dread"></div></div></div>';
+    const grid = box.querySelector('#dgrid'), sums = box.querySelector('#dsums'), read = box.querySelector('#dread');
+    let sel = 7;
+    const draw = () => {
+      let h = '<table class="dice" aria-label="두 주사위의 36가지 경우"><tr><th></th>' + [1, 2, 3, 4, 5, 6].map((x) => `<th>${x}</th>`).join('') + '</tr>';
+      let cnt = 0;
+      for (let a = 1; a <= 6; a++) {
+        h += `<tr><th>${a}</th>`;
+        for (let b = 1; b <= 6; b++) { const on = a + b === sel; if (on) cnt++; h += `<td class="${on ? 'on' : ''}">${a + b}</td>`; }
+        h += '</tr>';
+      }
+      grid.innerHTML = h + '</table>';
+      const g = gcd(cnt, 36);
+      read.innerHTML = `<div>가로: 첫째 주사위 · 세로: 둘째 주사위 (칸의 숫자는 두 눈의 합)</div><div class="big">합이 ${sel}일 확률 = ${cnt}/36${g > 1 ? ' = ' + cnt / g + '/' + 36 / g : ''}</div><div>경우의 수 ${cnt}가지 ÷ 모든 경우 36가지</div><div>합이 ${sel}이 <b>아닐</b> 확률(여사건) = 1 − ${cnt}/36 = ${36 - cnt}/36</div>`;
+      sums.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === sel)));
+    };
+    for (let v = 2; v <= 12; v++) {
+      const b = el('button', '', v); b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { sel = v; draw(); });
+      sums.append(b);
+    }
+    draw();
+  };
+
+  WIDGETS.parabola = (box) => {
+    box.innerHTML = `<h4>이차함수 y = a(x − p)<sup>2</sup> + q 를 직접 움직여 보세요</h4>
+      <div class="ctl">
+        <label>a <input type="range" id="pa" min="-3" max="3" step="0.5" value="1"><output id="pao"></output></label>
+        <label>p <input type="range" id="pp" min="-4" max="4" step="1" value="1"><output id="ppo"></output></label>
+        <label>q <input type="range" id="pq" min="-5" max="5" step="1" value="-2"><output id="pqo"></output></label>
+      </div>
+      <div class="wgrid"><figure style="padding:6px"><div id="pfig"></div></figure><div class="readout" id="pread"></div></div>`;
+    const ia = box.querySelector('#pa'), ip = box.querySelector('#pp'), iq = box.querySelector('#pq');
+    const num = (v) => (Math.round(v * 100) / 100).toString().replace('-', '−');
+    const draw = () => {
+      let a = +ia.value, p = +ip.value, q = +iq.value;
+      if (a === 0) a = 0.5;
+      box.querySelector('#pao').textContent = num(a); box.querySelector('#ppo').textContent = num(p); box.querySelector('#pqo').textContent = num(q);
+      const u = 22, ox = 150, oy = 150, S = 300;
+      const X = (x) => ox + u * x, Y = (y) => oy - u * y;
+      let s = '';
+      for (let i = -6; i <= 6; i++) { s += `<line class="gr" x1="${X(i)}" y1="0" x2="${X(i)}" y2="${S}"/><line class="gr" x1="0" y1="${Y(i)}" x2="${S}" y2="${Y(i)}"/>`; }
+      s += `<line class="k" x1="0" y1="${oy}" x2="${S}" y2="${oy}"/><line class="k" x1="${ox}" y1="0" x2="${ox}" y2="${S}"/>`;
+      s += `<text class="tm" x="${S - 8}" y="${oy + 14}">x</text><text class="tm" x="${ox + 8}" y="12">y</text>`;
+      s += `<line class="d" x1="${X(p)}" y1="0" x2="${X(p)}" y2="${S}"/>`;
+      let d = '';
+      for (let x = -6.8; x <= 6.8; x += 0.1) { const y = a * (x - p) * (x - p) + q; d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1); }
+      s += `<path class="${a > 0 ? 'b' : 'r'}" d="${d}"/>`;
+      s += `<circle class="dotr" cx="${X(p)}" cy="${Y(q)}" r="4.5"/>`;
+      const ys = a * p * p + q;
+      if (Math.abs(Y(ys) - oy) < 140 && Math.abs(X(0) - ox) < 1) s += `<circle class="dotg" cx="${ox}" cy="${Y(ys)}" r="3.5"/>`;
+      const disc = -q / a;
+      if (disc >= 0) { const r1 = p - Math.sqrt(disc), r2 = p + Math.sqrt(disc); [r1, r2].forEach((r) => { if (Math.abs(r) < 6.8) s += `<circle class="dotg" cx="${X(r)}" cy="${oy}" r="3.5"/>`; }); }
+      box.querySelector('#pfig').innerHTML = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="이차함수 그래프">${s}</svg>`;
+      const b = -2 * a * p, c = a * p * p + q;
+      const sgn = (v) => (v < 0 ? '− ' + num(-v) : '+ ' + num(v));
+      const co = (v) => (v === 1 ? '' : v === -1 ? '−' : num(v));
+      let roots = '';
+      if (disc > 0) roots = `x절편 ${num(p - Math.sqrt(disc))}, ${num(p + Math.sqrt(disc))} (두 점에서 만남)`;
+      else if (disc === 0) roots = `x절편 ${num(p)} (x축에 접함)`; else roots = 'x축과 만나지 않음';
+      box.querySelector('#pread').innerHTML = `<div class="big">y = ${co(a)}${p === 0 ? 'x' : '(x ' + sgn(-p) + ')'}<sup>2</sup> ${q === 0 ? '' : sgn(q)}</div>
+        <div>전개하면 y = ${co(a)}x<sup>2</sup> ${b === 0 ? '' : sgn(b) + 'x '} ${c === 0 ? '' : sgn(c)}</div>
+        <div>꼭짓점 <b>(${num(p)}, ${num(q)})</b> · 축 <b>x = ${num(p)}</b></div>
+        <div>${a > 0 ? '아래로 볼록 → 최솟값 ' + num(q) + ' (x = ' + num(p) + ')' : '위로 볼록 → 최댓값 ' + num(q) + ' (x = ' + num(p) + ')'}</div>
+        <div>y절편 ${num(c)} · ${roots}</div>
+        <div>|a|가 클수록 폭이 좁아집니다. 지금 |a| = ${num(Math.abs(a))}</div>`;
+    };
+    [ia, ip, iq].forEach((i) => i.addEventListener('input', draw));
+    draw();
+  };
+
+  /* 시작 */
+  { const k = document.querySelector('.kicker'), l = document.querySelector('.lede'); if (k) k.textContent = '교사용 · 반별 진도 저장 · 실시간 답안'; if (l) l.textContent = '위에서 반을 고르면 그 반의 진도가 저장되고, 설명 완료 표시와 마지막 위치가 자동으로 기록됩니다. 맨 아래에서 학생 답안이 실시간으로 보입니다.'; const rb = document.getElementById('resetBtn'); if (rb) rb.textContent = '이 반 진도 지우기'; }
+  setBig(!!store.get('big', false));
+  build();
+})();
+
+</script>
+<script>
+(function () {
+  function run(id) {
+    var s = document.createElement('script');
+    s.text = document.getElementById(id).textContent.split('<\\/script').join('</script');
+    document.body.appendChild(s);
+  }
+  function start(mode) {
+    try { sessionStorage.setItem('mode', mode); } catch (e) { /* 무시 */ }
+    var l = document.getElementById('landing'); if (l) l.remove();
+    run(mode === 'teacher' ? 'app-teacher' : 'app-student');
+  }
+  var saved = ''; try { saved = sessionStorage.getItem('mode') || ''; } catch (e) { /* 무시 */ }
+  if (saved === 'student' || saved === 'teacher') { start(saved); return; }
+  var g = document.createElement('div'); g.className = 'gate'; g.id = 'landing';
+  g.innerHTML = '<div class="landing"><h2>중학 수학 총정리</h2><p>누구로 들어갈까요?</p>' +
+    '<button type="button" class="who-s">학생<small>문제를 풀고 답안을 저장합니다</small></button>' +
+    '<button type="button" class="who-t">교사<small>반별 진도와 실시간 답안 (비밀번호)</small></button></div>';
+  document.body.appendChild(g);
+  g.querySelector('.who-s').addEventListener('click', function () { start('student'); });
+  g.querySelector('.who-t').addEventListener('click', function () { start('teacher'); });
+})();
+</script>
+
+</body>
+</html>
