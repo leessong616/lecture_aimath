@@ -2485,6 +2485,2446 @@ code.joinurl{font-size:21px;font-weight:700;white-space:nowrap;padding:4px 10px}
 4. 학생의 답안은 작성할 때마다 누적되는 시트 하나 만들고 최종 마지막 답안만 나오는 시트 만들어줘.
 5. 구글 시트에 커스텀 메뉴 만들어서 교사용 코드를 관리할 수 있게 해줘.</pre>
 </div>
+<div class="prompt" style="margin-top:14px">
+<div class="ph"><span class="n">③</span><b>예시 · 복붙용 코드 (Apps Script)</b></div>
+<div style="padding:14px 20px 18px"><p style="margin:0 0 4px;color:var(--mute)">위 프롬프트로 만든 결과의 예시입니다. Apps Script에서 <b>Code.gs</b>에 코드를 붙여넣고, 왼쪽 파일 목록에서 [+] &gt; [HTML]로 <b>Index</b> 파일을 만들어 Index.html을 붙여넣습니다.</p>
+<div class="srcrow"><button class="copycode copyfile" data-src="srcGs" type="button">Code.gs 한 번에 복사</button><span class="hint">Apps Script 백엔드 · 시트 3개와 교사용 코드 메뉴</span></div>
+<details class="srcbox" style="margin-bottom:14px"><summary>Code.gs 전체 보기</summary><div class="srccode" id="srcGs">/**
+ * ============================================================================
+ * PROJECT AEGIS: Apps Script 통합 웹 앱 백엔드 (Code.gs)
+ * ============================================================================
+ * [구성 방법]
+ * 1. 이 코드를 Code.gs에 붙여넣습니다.
+ * 2. 왼쪽 파일 목록에서 [+] &gt; [HTML]을 눌러 'Index' (Index.html) 파일을 생성하고
+ *    Index.html 코드를 붙여넣습니다.
+ * 3. [배포] &gt; [새 배포] &gt; 유형: '웹 앱', 액세스 권한: '모든 사용자'로 배포합니다.
+ * 4. 배포된 웹 앱 URL(.../exec)로 접속하면 바로 수업 시뮬레이터가 열립니다!
+ */
+
+const SHEET_LOG = '누적답안_로그';
+const SHEET_LATEST = '최종답안_요약';
+const SHEET_STATE = '수업제어_상태';
+const PROP_TEACHER_CODE = 'TEACHER_ACCESS_CODE';
+
+// 스프레드시트 열릴 때 커스텀 메뉴 생성
+function onOpen() {
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('🎓 수업 관리')
+    .addItem('1. 초기 시트 및 교사 코드 설정', 'setupSystem')
+    .addItem('2. 교사용 접속 코드 확인 / 변경', 'manageTeacherCode')
+    .addSeparator()
+    .addItem('3. 수업 화면 제어 초기화 (잠금 해제)', 'resetClassControl')
+    .addToUi();
+}
+
+// 웹 앱 접속 시 Index.html 화면을 직접 렌더링하여 제공
+function doGet(e) {
+  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === 'getState') {
+    return ContentService.createTextOutput(JSON.stringify(apiGetState()))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  let htmlTemplate;
+  try {
+    htmlTemplate = HtmlService.createHtmlOutputFromFile('Index');
+  } catch (err) {
+    htmlTemplate = HtmlService.createHtmlOutputFromFile('index');
+  }
+
+  return htmlTemplate
+    .setTitle('이차함수와 직선의 위치 관계 · 레이캐스팅 탐구 시뮬레이터')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1.0');
+}
+
+// 초기 시트 구조 및 기본 교사 코드 생성
+function setupSystem() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+
+  if (!props.getProperty(PROP_TEACHER_CODE)) {
+    props.setProperty(PROP_TEACHER_CODE, 'MATH2026');
+  }
+
+  const headers = [
+    '제출시각', '학번', '이름', '전시학습1(함수와방정식)', '전시학습2(판별식D)', '전시학습3(허근함정)',
+    '탐구1(k=-4해석)', '미션1(n값)', '미션2(n조건)', '미션3(일반화식)',
+    '탐구2-2(유도과정)', '심화(근의분리)', '성찰(핵심질문)'
+  ];
+
+  // 1. 누적 답안 시트
+  let logSheet = ss.getSheetByName(SHEET_LOG);
+  if (!logSheet) logSheet = ss.insertSheet(SHEET_LOG);
+  if (logSheet.getLastRow() === 0) {
+    logSheet.appendRow(headers);
+    logSheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e0f2fe');
+    logSheet.setFrozenRows(1);
+  }
+
+  // 2. 최종 답안 시트
+  let latestSheet = ss.getSheetByName(SHEET_LATEST);
+  if (!latestSheet) latestSheet = ss.insertSheet(SHEET_LATEST);
+  if (latestSheet.getLastRow() === 0) {
+    latestSheet.appendRow(headers);
+    latestSheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#dcfce7');
+    latestSheet.setFrozenRows(1);
+  }
+
+  // 3. 수업 제어 상태 시트
+  let stateSheet = ss.getSheetByName(SHEET_STATE);
+  if (!stateSheet) stateSheet = ss.insertSheet(SHEET_STATE);
+  if (stateSheet.getLastRow() === 0) {
+    stateSheet.appendRow(['syncActive', 'lockActive', 'teacherStep', 'k', 'm', 'n', 'updatedAt']);
+    stateSheet.appendRow([false, false, 1, 9, 1, 5, new Date().toISOString()]);
+    stateSheet.getRange(1, 1, 1, 7).setFontWeight('bold').setBackground('#f3e8ff');
+  }
+
+  SpreadsheetApp.getUi().alert(
+    '✅ 초기화 완료!\n\n' +
+    '생성된 시트: 누적답안_로그, 최종답안_요약, 수업제어_상태\n' +
+    '현재 교사용 접속 코드: ' + props.getProperty(PROP_TEACHER_CODE)
+  );
+}
+
+// 커스텀 메뉴: 교사용 코드 확인 및 변경
+function manageTeacherCode() {
+  const ui = SpreadsheetApp.getUi();
+  const props = PropertiesService.getScriptProperties();
+  const currentCode = props.getProperty(PROP_TEACHER_CODE) || 'MATH2026';
+
+  const response = ui.prompt(
+    '🔑 교사용 접속 코드 관리',
+    `현재 교사용 코드: [ ${currentCode} ]\n\n새로 변경할 코드를 입력하세요 (변경하지 않으려면 취소를 누르세요):`,
+    ui.ButtonSet.OK_CANCEL
+  );
+
+  if (response.getSelectedButton() === ui.Button.OK) {
+    const newCode = response.getResponseText().trim();
+    if (newCode) {
+      props.setProperty(PROP_TEACHER_CODE, newCode);
+      ui.alert(`✅ 교사용 접속 코드가 [ ${newCode} ](으)로 변경되었습니다.`);
+    } else {
+      ui.alert('⚠️ 빈 코드는 설정할 수 없습니다.');
+    }
+  }
+}
+
+// 커스텀 메뉴: 화면 제어 초기화
+function resetClassControl() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stateSheet = ss.getSheetByName(SHEET_STATE);
+  if (stateSheet) {
+    stateSheet.getRange(2, 1, 1, 7).setValues([[false, false, 1, 9, 1, 5, new Date().toISOString()]]);
+    SpreadsheetApp.getUi().alert('🔓 학생 화면 동기화 및 잠금이 모두 해제되었습니다.');
+  }
+}
+
+// ============================================================================
+// 클라이언트(Index.html)에서 google.script.run 으로 직접 호출하는 서버 함수들
+// ============================================================================
+
+function apiVerifyTeacher(code) {
+  const validCode = PropertiesService.getScriptProperties().getProperty(PROP_TEACHER_CODE) || 'MATH2026';
+  if (String(code).trim() === validCode) {
+    return { status: 'ok', valid: true };
+  }
+  return { status: 'error', valid: false, message: '교사용 코드가 일치하지 않습니다.' };
+}
+
+function apiGetState() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stateSheet = ss.getSheetByName(SHEET_STATE);
+  if (!stateSheet || stateSheet.getLastRow() &lt; 2) {
+    return { status: 'ok', state: { syncActive: false, lockActive: false, teacherStep: 1, k: 9, m: 1, n: 5 } };
+  }
+  const row = stateSheet.getRange(2, 1, 1, 7).getValues()[0];
+  return {
+    status: 'ok',
+    state: {
+      syncActive: Boolean(row[0]),
+      lockActive: Boolean(row[1]),
+      teacherStep: Number(row[2]) || 1,
+      k: Number(row[3]) ?? 9,
+      m: Number(row[4]) ?? 1,
+      n: Number(row[5]) ?? 5
+    }
+  };
+}
+
+function apiUpdateControl(payload) {
+  const validCode = PropertiesService.getScriptProperties().getProperty(PROP_TEACHER_CODE) || 'MATH2026';
+  if (String(payload.code).trim() !== validCode) {
+    return { status: 'error', message: '권한이 없습니다.' };
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let stateSheet = ss.getSheetByName(SHEET_STATE);
+  if (!stateSheet) {
+    setupSystem();
+    stateSheet = ss.getSheetByName(SHEET_STATE);
+  }
+  stateSheet.getRange(2, 1, 1, 7).setValues([[
+    Boolean(payload.syncActive),
+    Boolean(payload.lockActive),
+    Number(payload.teacherStep) || 1,
+    Number(payload.k) ?? 9,
+    Number(payload.m) ?? 1,
+    Number(payload.n) ?? 5,
+    new Date().toISOString()
+  ]]);
+  return { status: 'ok' };
+}
+
+function apiGetTeacherFeed(code) {
+  const validCode = PropertiesService.getScriptProperties().getProperty(PROP_TEACHER_CODE) || 'MATH2026';
+  if (String(code).trim() !== validCode) {
+    return { status: 'error', message: '교사 인증 코드가 올바르지 않습니다.' };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const latestSheet = ss.getSheetByName(SHEET_LATEST);
+  const submissions = [];
+
+  if (latestSheet &amp;&amp; latestSheet.getLastRow() &gt;= 2) {
+    const data = latestSheet.getRange(2, 1, latestSheet.getLastRow() - 1, 13).getValues();
+    data.forEach(r =&gt; {
+      // 개인정보 보호: 이름(r[2])은 제외하고 학번과 답안만 전달
+      submissions.push({
+        timestamp: r[0] instanceof Date ? Utilities.formatDate(r[0], 'Asia/Seoul', 'HH:mm:ss') : String(r[0]),
+        studentId: String(r[1]),
+        prior_1: r[3],
+        prior_2: r[4],
+        prior_3: r[5],
+        ws_q1: r[6],
+        ws_m1_n: r[7],
+        ws_m2_n: r[8],
+        ws_m3_formula: r[9],
+        ws_q2_process: r[10],
+        ws_q4: r[11],
+        ws_q5: r[12]
+      });
+    });
+  }
+  submissions.reverse();
+
+  const stRes = apiGetState();
+  return {
+    status: 'ok',
+    submissions: submissions,
+    state: stRes.state
+  };
+}
+
+function apiSubmitAnswers(payload) {
+  const studentId = String(payload.studentId || '').trim();
+  const studentName = String(payload.studentName || '').trim();
+  const d = payload.data || {};
+
+  if (!studentId || !studentName) {
+    return { status: 'error', message: '학번과 이름이 필요합니다.' };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const nowStr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  const rowValues = [
+    nowStr,
+    studentId,
+    studentName,
+    d.ws_prior_1 || '',
+    d.ws_prior_2 || '',
+    d.ws_prior_3 || '',
+    d.ws_q1 || '',
+    d.ws_m1_n || '',
+    d.ws_m2_n || '',
+    d.ws_m3_formula || '',
+    d.ws_q2_process || '',
+    d.ws_q4 || '',
+    d.ws_q5 || ''
+  ];
+
+  // (A) 누적 시트에 무조건 새 행 추가
+  let logSheet = ss.getSheetByName(SHEET_LOG);
+  if (!logSheet) {
+    setupSystem();
+    logSheet = ss.getSheetByName(SHEET_LOG);
+  }
+  logSheet.appendRow(rowValues);
+
+  // (B) 최종 답안 시트에서 동일 학번 찾아 덮어쓰기
+  let latestSheet = ss.getSheetByName(SHEET_LATEST);
+  if (!latestSheet) {
+    setupSystem();
+    latestSheet = ss.getSheetByName(SHEET_LATEST);
+  }
+  const lastRow = latestSheet.getLastRow();
+  let foundRow = -1;
+  if (lastRow &gt;= 2) {
+    const ids = latestSheet.getRange(2, 2, lastRow - 1, 1).getValues();
+    for (let i = 0; i &lt; ids.length; i++) {
+      if (String(ids[i][0]).trim() === studentId) {
+        foundRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (foundRow !== -1) {
+    latestSheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+  } else {
+    latestSheet.appendRow(rowValues);
+  }
+
+  return { status: 'ok', savedAt: nowStr };
+}
+</div></details>
+<div class="srcrow"><button class="copycode copyfile" data-src="srcIdx" type="button">Index.html 한 번에 복사</button><span class="hint">수업 화면 (학생용·교사용)</span></div>
+<details class="srcbox"><summary>Index.html 전체 보기</summary><div class="srccode" id="srcIdx">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;이차함수와 직선의 위치 관계 · 레이캐스팅 탐구 시뮬레이터&lt;/title&gt;
+    &lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+    &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"&gt;&lt;/script&gt;
+    &lt;style&gt;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700;800&amp;display=swap');
+
+        :root {
+            --bg-light: #f8fafc;
+            --panel-bg: rgba(255, 255, 255, 0.94);
+            --border-subtle: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-light);
+            background-image: 
+                radial-gradient(circle at 12% 12%, rgba(14, 165, 233, 0.08) 0%, transparent 42%),
+                radial-gradient(circle at 88% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 42%);
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hud-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 6px;
+            background: #0284c7;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 3px); }
+            40% { transform: translate(5px, -3px); }
+            60% { transform: translate(-3px, -2px); }
+            80% { transform: translate(3px, 2px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Print Styles for Clean A4 Student Worksheet Export */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            header, #teacherGuideDrawer, #teacherControlBar, #teacherLiveDashboard, #roleLoginModal, #studentLockOverlay, #section-step-1, #simulation-workspace, #section-step-5, #toastNotification, .no-print {
+                display: none !important;
+            }
+            #section-step-6 {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            .hud-panel {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                background: #ffffff !important;
+            }
+            textarea, input[type="text"], input[type="number"] {
+                border: 1px solid #94a3b8 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class="min-h-screen flex flex-col"&gt;
+
+    &lt;!-- ROLE LOGIN &amp; APPS SCRIPT CONFIG MODAL --&gt;
+    &lt;div id="roleLoginModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4"&gt;
+        &lt;div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl border border-slate-200 space-y-6"&gt;
+            &lt;div class="flex items-center gap-3"&gt;
+                &lt;div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold math-font text-xl shadow-lg shadow-sky-500/25"&gt;
+                    f(x)
+                &lt;/div&gt;
+                &lt;div&gt;
+                    &lt;span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200"&gt;PROJECT AEGIS · 실시간 수업 연동&lt;/span&gt;
+                    &lt;h2 class="text-xl font-extrabold text-slate-900 mt-0.5"&gt;탐구 시뮬레이터 &amp;amp; 디지털 학습지 접속&lt;/h2&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Role Tabs --&gt;
+            &lt;div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl border border-slate-200"&gt;
+                &lt;button id="tabStudentRole" onclick="switchLoginTab('student')" class="py-2.5 rounded-xl text-xs md:text-sm font-extrabold bg-white text-sky-700 shadow-sm transition"&gt;
+                    🎓 학생용 접속
+                &lt;/button&gt;
+                &lt;button id="tabTeacherRole" onclick="switchLoginTab('teacher')" class="py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition"&gt;
+                    👨‍🏫 교사용 접속 (실시간 제어)
+                &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Student Form --&gt;
+            &lt;div id="studentLoginForm" class="space-y-4"&gt;
+                &lt;div class="grid grid-cols-2 gap-3"&gt;
+                    &lt;div&gt;
+                        &lt;label class="block text-xs font-bold text-slate-700 mb-1"&gt;학번 &lt;span class="text-rose-500"&gt;*&lt;/span&gt;&lt;/label&gt;
+                        &lt;input type="text" id="loginStudentId" placeholder="예: 10315" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-sky-500 focus:bg-white focus:outline-none text-sm font-bold text-slate-900"&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;
+                        &lt;label class="block text-xs font-bold text-slate-700 mb-1"&gt;이름 &lt;span class="text-rose-500"&gt;*&lt;/span&gt;&lt;/label&gt;
+                        &lt;input type="text" id="loginStudentName" placeholder="예: 홍길동" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-sky-500 focus:bg-white focus:outline-none text-sm font-bold text-slate-900"&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;p class="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200"&gt;
+                    💡 작성한 모든 탐구 답안은 Google 스프레드시트에 &lt;strong&gt;자동으로 누적 및 최종 저장&lt;/strong&gt;됩니다. 교사용 모니터링 화면에서는 개인정보 보호를 위해 &lt;strong&gt;이름이 비공개&lt;/strong&gt;로 표시됩니다.
+                &lt;/p&gt;
+                &lt;button onclick="loginAsStudent()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 transition"&gt;
+                    학생용 수업 입장하기 →
+                &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Teacher Form --&gt;
+            &lt;div id="teacherLoginForm" class="hidden space-y-4"&gt;
+                &lt;div&gt;
+                    &lt;label class="block text-xs font-bold text-slate-700 mb-1"&gt;교사용 접속 코드 &lt;span class="text-rose-500"&gt;*&lt;/span&gt;&lt;/label&gt;
+                    &lt;input type="password" id="loginTeacherCode" placeholder="시트 [수업 관리] 메뉴에서 설정한 코드 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white focus:outline-none text-sm font-bold text-slate-900 math-font"&gt;
+                &lt;/div&gt;
+                &lt;p class="text-[11px] text-indigo-700 leading-relaxed bg-indigo-50 p-3 rounded-xl border border-indigo-200"&gt;
+                    🔑 기본 교사 코드는 &lt;span class="math-font font-bold"&gt;MATH2026&lt;/span&gt;이며, Google 시트 상단 &lt;strong&gt;[🎓 수업 관리] &amp;gt; [교사용 접속 코드 확인/변경]&lt;/strong&gt;에서 언제든 수정할 수 있습니다.
+                &lt;/p&gt;
+                &lt;button onclick="loginAsTeacher()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition"&gt;
+                    교사용 제어 대시보드 입장 →
+                &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Integrated Apps Script Status Banner --&gt;
+            &lt;div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]"&gt;
+                &lt;span class="font-bold text-slate-600"&gt;🔗 Google 스프레드시트 통합 연동&lt;/span&gt;
+                &lt;span id="scriptStatusBadge" class="font-bold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200"&gt;✅ 서버 자동 연결됨&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- STUDENT SCREEN LOCK OVERLAY (Controlled by Teacher) --&gt;
+    &lt;div id="studentLockOverlay" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"&gt;
+        &lt;div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-rose-400 space-y-3"&gt;
+            &lt;div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mx-auto"&gt;
+                🔒
+            &lt;/div&gt;
+            &lt;h3 class="text-xl font-extrabold text-slate-900"&gt;선생님이 화면 조작을 일시 잠갔습니다&lt;/h3&gt;
+            &lt;p class="text-xs md:text-sm text-slate-600 leading-relaxed"&gt;
+                지금은 선생님의 설명에 집중해 주세요.&lt;br&gt;
+                선생님이 보여주는 시뮬레이션 화면은 실시간으로 확인할 수 있습니다.
+            &lt;/p&gt;
+            &lt;div class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200"&gt;
+                화면 잠금 모드 활성화 중
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Top Lesson Navigation &amp; Telemetry Header --&gt;
+    &lt;header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 shadow-sm"&gt;
+        &lt;div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3"&gt;
+            &lt;div class="flex items-center gap-3"&gt;
+                &lt;div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 font-extrabold text-white math-font text-lg"&gt;
+                    f(x)
+                &lt;/div&gt;
+                &lt;div&gt;
+                    &lt;div class="flex flex-wrap items-center gap-2"&gt;
+                        &lt;span id="activeUserBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200"&gt;접속 대기 중&lt;/span&gt;
+                        &lt;span id="cloudSyncIndicator" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"&gt;☁️ 로컬 저장 모드&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;h1 class="text-base md:text-lg font-extrabold text-slate-900 tracking-tight"&gt;
+                        게임 엔진 레이캐스팅(Raycasting)과 이차함수의 위치 관계
+                    &lt;/h1&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="flex flex-wrap items-center gap-2"&gt;
+                &lt;button onclick="openRoleModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"&gt;
+                    🔄 접속 정보 변경
+                &lt;/button&gt;
+                &lt;button onclick="goToStep(6)" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm flex items-center gap-1.5 transition"&gt;
+                    &lt;span&gt;📝&lt;/span&gt;
+                    &lt;span&gt;내 학습지 (&lt;span id="headerProgressCount"&gt;0/10&lt;/span&gt;)&lt;/span&gt;
+                &lt;/button&gt;
+                &lt;button id="soundToggleBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition"&gt;
+                    &lt;span id="soundIcon"&gt;🔇&lt;/span&gt;
+                    &lt;span id="soundLabel"&gt;효과음 OFF&lt;/span&gt;
+                &lt;/button&gt;
+                &lt;button id="teacherNoteToggle" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center gap-1.5 transition"&gt;
+                    &lt;span&gt;📋&lt;/span&gt;
+                    &lt;span&gt;지도안&lt;/span&gt;
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- TEACHER LIVE CONTROL BAR (Visible ONLY in Teacher Mode) --&gt;
+        &lt;div id="teacherControlBar" class="hidden max-w-7xl mx-auto mt-3 p-3 rounded-2xl bg-indigo-900 text-white shadow-lg flex flex-wrap items-center justify-between gap-3"&gt;
+            &lt;div class="flex items-center gap-2.5"&gt;
+                &lt;span class="px-2.5 py-1 rounded-lg bg-indigo-700 text-indigo-100 text-xs font-extrabold"&gt;👨‍🏫 교사용 실시간 제어 패널&lt;/span&gt;
+                &lt;span class="text-xs text-indigo-200 hidden sm:inline"&gt;학생 화면을 교사 화면과 동기화하거나 일시 잠금할 수 있습니다.&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="flex flex-wrap items-center gap-2"&gt;
+                &lt;button id="btnToggleSync" onclick="toggleTeacherSync()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center gap-1.5 transition"&gt;
+                    &lt;span&gt;📡&lt;/span&gt;
+                    &lt;span id="labelToggleSync"&gt;학생 화면 따라오기: OFF&lt;/span&gt;
+                &lt;/button&gt;
+                &lt;button id="btnToggleLock" onclick="toggleTeacherLock()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center gap-1.5 transition"&gt;
+                    &lt;span&gt;🔓&lt;/span&gt;
+                    &lt;span id="labelToggleLock"&gt;학생 화면 잠금: OFF&lt;/span&gt;
+                &lt;/button&gt;
+                &lt;button onclick="scrollToTeacherFeed()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition"&gt;
+                    📊 실시간 제출 현황 보기 ↓
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- 6-Step Lesson &amp; Worksheet Flow Stepper --&gt;
+        &lt;nav class="max-w-7xl mx-auto mt-3 pt-2 border-t border-slate-100 overflow-x-auto"&gt;
+            &lt;div class="flex items-center gap-2 min-w-max" id="lessonStepper"&gt;
+                &lt;button data-step="1" class="step-btn active px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-sky-600 text-white shadow-md shadow-sky-600/20"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white/20 text-[10px]"&gt;5분&lt;/span&gt;
+1. 도입 &amp;amp; 전시학습
+                &lt;/button&gt;
+                &lt;span class="text-slate-400 text-xs"&gt;▶&lt;/span&gt;
+                &lt;button data-step="2" class="step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white text-slate-600 text-[10px]"&gt;10분&lt;/span&gt;
+2. 탐구① x축과 방어막
+                &lt;/button&gt;
+                &lt;span class="text-slate-400 text-xs"&gt;▶&lt;/span&gt;
+                &lt;button data-step="3" class="step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white text-slate-600 text-[10px]"&gt;20분&lt;/span&gt;
+3. 탐구② 레이캐스팅 시뮬레이터
+                &lt;/button&gt;
+                &lt;span class="text-slate-400 text-xs"&gt;▶&lt;/span&gt;
+                &lt;button data-step="4" class="step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white text-slate-600 text-[10px]"&gt;10분&lt;/span&gt;
+4. 심화: 생각 넓히기
+                &lt;/button&gt;
+                &lt;span class="text-slate-400 text-xs"&gt;▶&lt;/span&gt;
+                &lt;button data-step="5" class="step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white text-slate-600 text-[10px]"&gt;5분&lt;/span&gt;
+5. 핵심 질문 &amp;amp; 정리
+                &lt;/button&gt;
+                &lt;span class="text-slate-400 text-xs"&gt;▶&lt;/span&gt;
+                &lt;button data-step="6" class="step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"&gt;
+                    &lt;span class="px-1.5 py-0.5 rounded bg-white text-emerald-700 text-[10px]"&gt;학습지&lt;/span&gt;
+6. 📝 디지털 탐구 학습지
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;!-- Collapsible Teacher Guide Drawer --&gt;
+    &lt;div id="teacherGuideDrawer" class="hidden bg-indigo-50/95 border-b border-indigo-200 px-4 py-4 text-sm"&gt;
+        &lt;div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4"&gt;
+            &lt;div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-sm"&gt;
+                &lt;h4 class="font-bold text-indigo-700 text-xs uppercase tracking-wider mb-1"&gt;🎯 성취기준 및 지도 주안점&lt;/h4&gt;
+                &lt;p class="text-slate-700 text-xs leading-relaxed"&gt;
+                    이차방정식의 판별식 &lt;span class="math-font text-sky-700 font-semibold"&gt;D = b² - 4ac&lt;/span&gt;가 단순 계산 공식이 아니라, 게임 엔진에서 그래프 렌더링 없이 0.001초 만에 충돌(관통·스침·빗나감)을 판정하는 핵심 알고리즘임을 체화시킵니다.
+                &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-sm"&gt;
+                &lt;h4 class="font-bold text-indigo-700 text-xs uppercase tracking-wider mb-1"&gt;💡 오개념 교정 포인트 (고3 상위권)&lt;/h4&gt;
+                &lt;p class="text-slate-700 text-xs leading-relaxed"&gt;
+                    ① &lt;span class="math-font text-amber-700 font-semibold"&gt;D &amp;lt; 0&lt;/span&gt;일 때 해가 없는 것이 아니라 &lt;strong&gt;서로 다른 두 허근&lt;/strong&gt;을 가짐을 강조.&lt;br&gt;
+                    ② &lt;span class="math-font text-rose-700 font-semibold"&gt;D &amp;gt; 0&lt;/span&gt;이더라도 실제 게임 지형(&lt;span class="math-font"&gt;y ≥ 0&lt;/span&gt;) 밖(지하)에서 교점이 생기면 피격이 아님(근의 분리 연계).
+                &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-sm"&gt;
+                &lt;h4 class="font-bold text-indigo-700 text-xs uppercase tracking-wider mb-1"&gt;🗣️ 질문 중심 수업 운영 팁&lt;/h4&gt;
+                &lt;p class="text-slate-700 text-xs leading-relaxed"&gt;
+                    각 단계의 &lt;strong&gt;[핵심 발문]&lt;/strong&gt;을 먼저 던져 학생들이 추론하게 한 뒤, 시뮬레이터의 &lt;span class="text-rose-600 font-bold"&gt;FIRE LASER&lt;/span&gt; 버튼으로 검증하게 하세요. 마지막 5단계에서 학생 스스로 질문을 생성합니다.
+                &lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Main Content Container --&gt;
+    &lt;main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6"&gt;
+
+        &lt;!-- STEP 1: 도입 &amp; 전시학습 --&gt;
+        &lt;section id="section-step-1" class="step-section space-y-6"&gt;
+            &lt;div class="hud-panel rounded-2xl p-6 md:p-8 border border-sky-200 relative overflow-hidden"&gt;
+                &lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"&gt;
+                    &lt;div class="lg:col-span-7 space-y-4"&gt;
+                        &lt;div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold"&gt;
+                            &lt;span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"&gt;&lt;/span&gt;
+                            MISSION BRIEFING : PROJECT AEGIS
+                        &lt;/div&gt;
+                        &lt;h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug"&gt;
+                            "FPS 게임 속 초당 1,000발의 레이저 사격,&lt;br&gt;
+                            &lt;span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-indigo-600"&gt;CPU는 어떻게 0.001초 만에 명중을 판정할까?&lt;/span&gt;"
+                        &lt;/h2&gt;
+                        &lt;p class="text-slate-600 text-sm md:text-base leading-relaxed"&gt;
+                            발로란트, 오버워치 같은 최신 슈팅 게임의 물리 엔진에서는 아군을 보호하는 곡면 에너지 돔을 &lt;strong&gt;이차함수&lt;/strong&gt;로, 스나이퍼의 레이저 탄도를 &lt;strong&gt;직선(일차함수)&lt;/strong&gt;으로 모델링합니다. 컴퓨터는 사람처럼 그래프를 눈으로 보지 않고 오직 &lt;strong&gt;대수적 연산&lt;/strong&gt;만으로 충돌을 계산합니다.
+                        &lt;/p&gt;
+                        &lt;div class="bg-sky-50/80 border-l-4 border-sky-500 p-4 rounded-r-xl"&gt;
+                            &lt;p class="text-xs font-bold text-sky-700 mb-1"&gt;💬 오늘의 탐구 질문 (Driving Question)&lt;/p&gt;
+                            &lt;p class="text-sm md:text-base font-bold text-slate-900"&gt;
+                                "그래프를 직접 그리지 않고, 두 함수의 식만으로 '관통·스침·빗나감'을 가장 빠르게 구분하는 수학적 장치는 무엇일까?"
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class="lg:col-span-5 space-y-3"&gt;
+                        &lt;div class="flex items-center justify-between"&gt;
+                            &lt;h3 class="text-xs font-bold uppercase tracking-wider text-slate-500"&gt;전시학습 점검 (내 생각을 먼저 적어보세요!)&lt;/h3&gt;
+                            &lt;span class="text-[11px] font-semibold text-emerald-600"&gt;✍️ 자동 저장 · 시트 연동&lt;/span&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;div class="prior-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5"&gt;
+                            &lt;div class="flex justify-between items-center"&gt;
+                                &lt;span class="text-xs font-bold text-purple-600"&gt;[개념 1] 함수와 방정식의 차이&lt;/span&gt;
+                                &lt;button type="button" onclick="this.closest('.prior-card').querySelector('.answer').classList.toggle('hidden')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600"&gt;정답 확인 ▼&lt;/button&gt;
+                            &lt;/div&gt;
+                            &lt;p class="text-sm text-slate-800 font-semibold"&gt;두 그래프 &lt;span class="math-font text-sky-700"&gt;y = f(x)&lt;/span&gt;와 &lt;span class="math-font text-sky-700"&gt;y = g(x)&lt;/span&gt;의 교점의 &lt;span class="math-font"&gt;x&lt;/span&gt;좌표는 무엇과 같은가?&lt;/p&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_1" placeholder="내 생각을 입력해 보세요 (예: 방정식 f(x)=g(x)의 실근)" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 focus:border-purple-500 focus:bg-white focus:outline-none text-xs font-medium text-slate-900"&gt;
+                            &lt;div class="answer hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed"&gt;
+                                ✔ 방정식 &lt;span class="math-font font-bold"&gt;f(x) = g(x)&lt;/span&gt;의 &lt;strong&gt;실근&lt;/strong&gt;과 같습니다! 즉, 교점의 개수는 연립방정식의 &lt;strong&gt;실근의 개수&lt;/strong&gt;와 일치합니다.
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="prior-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5"&gt;
+                            &lt;div class="flex justify-between items-center"&gt;
+                                &lt;span class="text-xs font-bold text-amber-600"&gt;[개념 2] 이차방정식 판별식 D&lt;/span&gt;
+                                &lt;button type="button" onclick="this.closest('.prior-card').querySelector('.answer').classList.toggle('hidden')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600"&gt;정답 확인 ▼&lt;/button&gt;
+                            &lt;/div&gt;
+                            &lt;p class="text-sm text-slate-800 font-semibold"&gt;&lt;span class="math-font text-sky-700"&gt;ax² + bx + c = 0&lt;/span&gt;에서 판별식 &lt;span class="math-font text-amber-600"&gt;D = b² - 4ac&lt;/span&gt;의 부호는 무엇을 결정하는가?&lt;/p&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_2" placeholder="내 생각을 입력해 보세요 (예: 실근의 개수와 종류)" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 focus:border-amber-500 focus:bg-white focus:outline-none text-xs font-medium text-slate-900"&gt;
+                            &lt;div class="answer hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed"&gt;
+                                ✔ &lt;span class="math-font font-bold"&gt;D &amp;gt; 0&lt;/span&gt;: 서로 다른 두 실근 / &lt;span class="math-font font-bold"&gt;D = 0&lt;/span&gt;: 중근(한 실근) / &lt;span class="math-font font-bold"&gt;D &amp;lt; 0&lt;/span&gt;: 서로 다른 두 &lt;strong&gt;허근&lt;/strong&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="prior-card bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5"&gt;
+                            &lt;div class="flex justify-between items-center"&gt;
+                                &lt;span class="text-xs font-bold text-rose-600"&gt;[개념 3] 상위권 함정 체크&lt;/span&gt;
+                                &lt;button type="button" onclick="this.closest('.prior-card').querySelector('.answer').classList.toggle('hidden')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600"&gt;정답 확인 ▼&lt;/button&gt;
+                            &lt;/div&gt;
+                            &lt;p class="text-sm text-slate-800 font-semibold"&gt;&lt;span class="math-font"&gt;D &amp;lt; 0&lt;/span&gt;이면 방정식의 근이 아예 존재하지 않는 것일까?&lt;/p&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_3" placeholder="내 생각을 입력해 보세요 (예: 아니오, 서로 다른 두 허근을 갖는다)" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 focus:border-rose-500 focus:bg-white focus:outline-none text-xs font-medium text-slate-900"&gt;
+                            &lt;div class="answer hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed"&gt;
+                                ✔ 아닙니다! 복소수 범위에서 &lt;strong&gt;서로 다른 두 허근&lt;/strong&gt;을 갖습니다. 다만 좌표평면(실수 축) 위에 교점으로 나타나지 않을 뿐입니다.
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="pt-2 flex justify-end"&gt;
+                            &lt;button onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm shadow-lg shadow-sky-600/20 transition"&gt;
+                                탐구① 단계로 이동 →
+                            &lt;/button&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- SHARED SIMULATION WORKSPACE (Steps 2, 3, 4) --&gt;
+        &lt;section id="simulation-workspace" class="hidden space-y-5"&gt;
+            &lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-5"&gt;
+                
+                &lt;!-- LEFT: Tactical Game Engine Viewport (7 cols) --&gt;
+                &lt;div class="lg:col-span-7 space-y-4"&gt;
+                    &lt;div id="canvasWrapper" class="hud-panel rounded-2xl p-3 border border-slate-200 relative overflow-hidden"&gt;
+                        &lt;div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-2 text-xs"&gt;
+                            &lt;div class="flex items-center gap-2"&gt;
+                                &lt;span id="viewportModeBadge" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-bold"&gt;
+                                    AEGIS 돔 방어막 시뮬레이션
+                                &lt;/span&gt;
+                                &lt;span class="text-slate-500 math-font hidden sm:inline"&gt;1 Grid = 1m (정수 좌표계)&lt;/span&gt;
+                            &lt;/div&gt;
+                            &lt;div class="flex items-center gap-3 math-font text-[11px]"&gt;
+                                &lt;span class="text-emerald-600"&gt;CPU 연산시간: &lt;strong id="cpuTimeDisplay"&gt;0.002 ms&lt;/strong&gt;&lt;/span&gt;
+                                &lt;span class="text-slate-300"&gt;|&lt;/span&gt;
+                                &lt;span class="text-slate-500"&gt;렌더링 생략 모드: &lt;strong class="text-sky-600"&gt;ON&lt;/strong&gt;&lt;/span&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div id="canvasContainer" class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shadow-inner"&gt;
+                            &lt;canvas id="gameCanvas" class="w-full h-full block"&gt;&lt;/canvas&gt;
+                            
+                            &lt;div class="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-2 rounded-xl border border-slate-200 shadow-sm text-xs space-y-1 pointer-events-none"&gt;
+                                &lt;div class="flex items-center gap-2"&gt;
+                                    &lt;span class="w-3 h-1 rounded-full bg-purple-600 inline-block"&gt;&lt;/span&gt;
+                                    &lt;span class="text-slate-600 font-medium"&gt;방어막:&lt;/span&gt;
+                                    &lt;span id="hudShieldEq" class="math-font font-bold text-purple-700"&gt;y = -x² + 9&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div id="hudLaserRow" class="flex items-center gap-2"&gt;
+                                    &lt;span class="w-3 h-1 rounded-full bg-sky-600 inline-block"&gt;&lt;/span&gt;
+                                    &lt;span class="text-slate-600 font-medium"&gt;레이저:&lt;/span&gt;
+                                    &lt;span id="hudLaserEq" class="math-font font-bold text-sky-700"&gt;y = x + 5&lt;/span&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+
+                            &lt;div id="fireBtnContainer" class="absolute bottom-3 right-3"&gt;
+                                &lt;button id="fireLaserBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 active:scale-95 text-white font-extrabold text-xs md:text-sm tracking-wider shadow-lg shadow-rose-500/30 flex items-center gap-2 transition"&gt;
+                                    &lt;span&gt;⚡&lt;/span&gt;
+                                    &lt;span&gt;FIRE LASER (충돌 검증)&lt;/span&gt;
+                                &lt;/button&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;!-- Dynamic Control Panel for Steps 3 &amp; 4 --&gt;
+                    &lt;div id="leftControlWrapper" class="hud-panel rounded-2xl p-5 border border-slate-200"&gt;
+                        &lt;div id="controls-step-34" class="space-y-4"&gt;
+                            &lt;div class="flex items-center justify-between"&gt;
+                                &lt;h3 id="laserControlTitle" class="text-sm font-bold text-sky-700"&gt;🎛️ 스나이퍼 포탑 조준 제어 (모든 계수는 정수)&lt;/h3&gt;
+                                &lt;div class="flex gap-1.5"&gt;
+                                    &lt;button onclick="setPreset(0, 9)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition"&gt;정점 접선 예시&lt;/button&gt;
+                                    &lt;button onclick="setPreset(2, 10)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition"&gt;기울기2 접선&lt;/button&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+
+                            &lt;div class="grid grid-cols-1 sm:grid-cols-2 gap-4"&gt;
+                                &lt;div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200"&gt;
+                                    &lt;div class="flex justify-between text-sm mb-1.5"&gt;
+                                        &lt;span class="text-slate-700 font-medium"&gt;레이저 기울기 &lt;span class="math-font text-sky-700 font-bold"&gt;m&lt;/span&gt;&lt;/span&gt;
+                                        &lt;span id="mValDisplay" class="math-font font-extrabold text-lg text-sky-600"&gt;1&lt;/span&gt;
+                                    &lt;/div&gt;
+                                    &lt;input type="range" id="mSlider" min="-6" max="6" step="1" value="1"&gt;
+                                    &lt;div class="flex justify-between text-[10px] text-slate-400 math-font mt-1"&gt;
+                                        &lt;span&gt;-6&lt;/span&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;+6&lt;/span&gt;
+                                    &lt;/div&gt;
+                                &lt;/div&gt;
+
+                                &lt;div id="nControlBox" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200"&gt;
+                                    &lt;div class="flex justify-between text-sm mb-1.5"&gt;
+                                        &lt;span class="text-slate-700 font-medium"&gt;레이저 y절편 &lt;span class="math-font text-sky-700 font-bold"&gt;n&lt;/span&gt;&lt;/span&gt;
+                                        &lt;span id="nValDisplay" class="math-font font-extrabold text-lg text-sky-600"&gt;5&lt;/span&gt;
+                                    &lt;/div&gt;
+                                    &lt;input type="range" id="nSlider" min="0" max="18" step="1" value="5"&gt;
+                                    &lt;div class="flex justify-between text-[10px] text-slate-400 math-font mt-1"&gt;
+                                        &lt;span&gt;0&lt;/span&gt;&lt;span&gt;9&lt;/span&gt;&lt;span&gt;18&lt;/span&gt;
+                                    &lt;/div&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- RIGHT: CPU Algebra Dashboard, Step 2 Controls &amp; Lesson Missions (5 cols) --&gt;
+                &lt;div class="lg:col-span-5 space-y-4 flex flex-col"&gt;
+
+                    &lt;!-- Controls &amp; Inquiry Content for Step 2 --&gt;
+                    &lt;div id="controls-step-2" class="hidden hud-panel rounded-2xl p-5 border border-purple-200 space-y-4"&gt;
+                        &lt;div class="flex flex-wrap items-center justify-between gap-2"&gt;
+                            &lt;h3 class="text-sm font-bold text-purple-700"&gt;🎛️ 탐구① 방어막 높이 &lt;span class="math-font"&gt;k&lt;/span&gt; 조절 (지면 &lt;span class="math-font"&gt;y = 0&lt;/span&gt;과 교점)&lt;/h3&gt;
+                            &lt;div class="flex gap-1.5"&gt;
+                                &lt;button onclick="setShieldK(9)" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-bold transition math-font"&gt;k=9 (2점)&lt;/button&gt;
+                                &lt;button onclick="setShieldK(0)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition math-font"&gt;k=0 (접함)&lt;/button&gt;
+                                &lt;button onclick="setShieldK(-4)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-bold transition math-font"&gt;k=-4 (허근)&lt;/button&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;div class="bg-slate-50 p-4 rounded-xl border border-slate-200"&gt;
+                            &lt;div class="flex justify-between text-sm mb-1.5"&gt;
+                                &lt;span class="text-slate-700 font-medium"&gt;방어막 식 &lt;span class="math-font text-purple-700 font-semibold"&gt;y = -x² + k&lt;/span&gt; 의 상수 &lt;span class="math-font font-bold text-purple-700"&gt;k&lt;/span&gt;&lt;/span&gt;
+                                &lt;span id="kValDisplay" class="math-font font-extrabold text-lg text-purple-600"&gt;9&lt;/span&gt;
+                            &lt;/div&gt;
+                            &lt;input type="range" id="kSlider" min="-4" max="12" step="1" value="9"&gt;
+                            &lt;div class="flex justify-between text-[11px] text-slate-500 math-font mt-1"&gt;
+                                &lt;span&gt;-4 (지하 매몰)&lt;/span&gt;
+                                &lt;span&gt;0 (지면 접함)&lt;/span&gt;
+                                &lt;span&gt;9 (표준 돔)&lt;/span&gt;
+                                &lt;span&gt;12&lt;/span&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;div class="bg-sky-50/90 p-3.5 rounded-xl border border-sky-200 text-xs text-slate-700 leading-relaxed space-y-1.5"&gt;
+                            &lt;p&gt;&lt;strong class="text-sky-700"&gt;💬 핵심 탐구 발문:&lt;/strong&gt; &lt;span class="math-font font-semibold"&gt;k = -4&lt;/span&gt;로 내리면 그래프가 지면(&lt;span class="math-font"&gt;x&lt;/span&gt;축)과 만나지 않습니다. 이때 이차방정식 &lt;span class="math-font font-semibold"&gt;-x² - 4 = 0&lt;/span&gt;의 근은 사라진 것일까요?&lt;/p&gt;
+                            &lt;p class="text-[11px] text-slate-600"&gt;👉 왼쪽 좌표평면에서 &lt;span class="math-font"&gt;k&lt;/span&gt;를 움직여 보며 &lt;strong&gt;교점의 개수&lt;/strong&gt;와 오른쪽 &lt;strong&gt;판별식 &lt;span class="math-font"&gt;D&lt;/span&gt;의 부호&lt;/strong&gt;가 어떻게 연결되는지 확인해 보세요.&lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 space-y-1.5"&gt;
+                            &lt;div class="flex items-center justify-between"&gt;
+                                &lt;label class="text-xs font-bold text-emerald-800"&gt;✍️ [학습지 문항 1] 발문에 대한 내 생각 기록하기&lt;/label&gt;
+                                &lt;span class="text-[10px] text-emerald-600 font-semibold"&gt;자동 저장 · 학습지 연동&lt;/span&gt;
+                            &lt;/div&gt;
+                            &lt;textarea data-ws-field="ws_q1" rows="2" placeholder="k = -4일 때 그래프가 x축과 만나지 않는 이유와 방정식의 근의 종류를 적어보세요." class="w-full rounded-lg bg-white border border-emerald-300 focus:border-sky-500 focus:outline-none p-2.5 text-xs text-slate-900 placeholder-slate-400"&gt;&lt;/textarea&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                    
+                    &lt;div id="statusBadge" class="hud-panel p-5 rounded-2xl border transition-all duration-300 flex items-center justify-between"&gt;
+                        &lt;div&gt;
+                            &lt;span class="text-[11px] font-bold uppercase tracking-widest opacity-75 block"&gt;ENGINE COLLISION RESULT&lt;/span&gt;
+                            &lt;h2 id="statusText" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-0.5"&gt;관통 (HIT)&lt;/h2&gt;
+                            &lt;p id="statusSubText" class="text-xs mt-1 font-medium"&gt;서로 다른 두 실근 → 방어막 2회 관통&lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div id="statusIconBox" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-extrabold border"&gt;
+                            💥
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class="hud-panel p-5 rounded-2xl border border-slate-200 space-y-3"&gt;
+                        &lt;div class="flex items-center justify-between border-b border-slate-100 pb-2"&gt;
+                            &lt;h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"&gt;
+                                &lt;span class="text-sky-600"&gt;⚙️&lt;/span&gt; CPU 연산 파이프라인 (대수적 판정)
+                            &lt;/h3&gt;
+                            &lt;span class="text-[11px] math-font text-slate-500"&gt;Integer Mode&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-slate-50 p-3 rounded-xl border border-slate-200"&gt;
+                            &lt;div class="text-[11px] text-slate-500 mb-1"&gt;1단계: 두 함수의 연립 (&lt;span class="math-font"&gt;f(x) = g(x)&lt;/span&gt;)&lt;/div&gt;
+                            &lt;div id="pipelineEq1" class="math-font text-center text-base md:text-lg font-bold"&gt;
+                                &lt;span class="text-purple-700"&gt;-x² + 9&lt;/span&gt; = &lt;span class="text-sky-700"&gt;x + 5&lt;/span&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-slate-50 p-3 rounded-xl border border-slate-200"&gt;
+                            &lt;div class="text-[11px] text-slate-500 mb-1"&gt;2단계: 이차방정식 표준형 정리 (&lt;span class="math-font"&gt;ax² + bx + c = 0&lt;/span&gt;)&lt;/div&gt;
+                            &lt;div id="pipelineEq2" class="math-font text-center text-base md:text-lg font-extrabold text-slate-900"&gt;
+                                x² + x - 4 = 0
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200"&gt;
+                            &lt;div class="text-[11px] text-slate-500 mb-1"&gt;3단계: 판별식 &lt;span class="math-font"&gt;D = b² - 4ac&lt;/span&gt; 부호 판별&lt;/div&gt;
+                            &lt;div id="pipelineEq3" class="math-font text-center text-sm text-slate-600 font-medium"&gt;
+                                D = (1)² - 4(1)(-4)
+                            &lt;/div&gt;
+                            &lt;div class="mt-2 text-center"&gt;
+                                &lt;span class="inline-block px-4 py-1 rounded-lg bg-white border border-slate-200 shadow-sm math-font text-xl md:text-2xl font-extrabold text-slate-900"&gt;
+                                    D = &lt;span id="dValDisplay" class="text-rose-600"&gt;17&lt;/span&gt;
+                                &lt;/span&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div id="rootsDetailBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs flex items-center justify-between"&gt;
+                            &lt;span class="text-slate-600 font-medium"&gt;교점의 x좌표 (실근):&lt;/span&gt;
+                            &lt;span id="rootsListDisplay" class="math-font font-bold text-slate-900"&gt;x ≈ -2.56, 1.56&lt;/span&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id="missions-panel" class="hud-panel p-5 rounded-2xl border border-emerald-200 space-y-3 flex-grow"&gt;
+                        &lt;div class="flex items-center justify-between"&gt;
+                            &lt;h3 class="text-sm font-bold text-emerald-700"&gt;🎯 학생 탐구 미션 (목표 달성 시 자동 인증)&lt;/h3&gt;
+                            &lt;span id="missionProgressBadge" class="text-xs math-font font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200"&gt;0 / 3 완료&lt;/span&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="space-y-2.5 text-xs"&gt;
+                            &lt;div id="mission-1" class="p-3 rounded-xl bg-slate-50 border border-slate-200 transition space-y-2"&gt;
+                                &lt;div class="flex items-start justify-between gap-2"&gt;
+                                    &lt;div&gt;
+                                        &lt;span class="font-bold text-slate-900 block"&gt;[미션 1] 방어막 외벽 스치기 (&lt;span class="math-font text-amber-600"&gt;D = 0&lt;/span&gt;)&lt;/span&gt;
+                                        &lt;span class="text-slate-600"&gt;기울기 &lt;span class="math-font"&gt;m = 2&lt;/span&gt;일 때, 방어막에 정확히 접하도록 &lt;span class="math-font"&gt;n&lt;/span&gt;을 조절하고 발사하세요.&lt;/span&gt;
+                                    &lt;/div&gt;
+                                    &lt;span class="mission-status px-2 py-0.5 rounded bg-slate-200 text-slate-600 math-font shrink-0 font-bold"&gt;미완료&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class="flex items-center gap-2 pt-1 border-t border-slate-200/80"&gt;
+                                    &lt;span class="text-[11px] font-bold text-emerald-700"&gt;✍️ [학습지 기록] m=2 접선 y절편 n =&lt;/span&gt;
+                                    &lt;input type="text" data-ws-field="ws_m1_n" placeholder="정수 입력" class="w-20 px-2 py-1 rounded bg-white border border-slate-300 math-font text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+
+                            &lt;div id="mission-2" class="p-3 rounded-xl bg-slate-50 border border-slate-200 transition space-y-2"&gt;
+                                &lt;div class="flex items-start justify-between gap-2"&gt;
+                                    &lt;div&gt;
+                                        &lt;span class="font-bold text-slate-900 block"&gt;[미션 2] 회피 기동 성공 (&lt;span class="math-font text-slate-600"&gt;D &amp;lt; 0&lt;/span&gt;)&lt;/span&gt;
+                                        &lt;span class="text-slate-600"&gt;기울기 &lt;span class="math-font"&gt;m = -1&lt;/span&gt;일 때, 레이저가 방어막을 스치지도 관통하지도 않게 &lt;span class="math-font"&gt;n&lt;/span&gt;을 설정하고 발사하세요.&lt;/span&gt;
+                                    &lt;/div&gt;
+                                    &lt;span class="mission-status px-2 py-0.5 rounded bg-slate-200 text-slate-600 math-font shrink-0 font-bold"&gt;미완료&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class="flex items-center gap-2 pt-1 border-t border-slate-200/80"&gt;
+                                    &lt;span class="text-[11px] font-bold text-emerald-700"&gt;✍️ [학습지 기록] m=-1 회피 n 조건: n &amp;gt;&lt;/span&gt;
+                                    &lt;input type="text" data-ws-field="ws_m2_n" placeholder="경계값" class="w-20 px-2 py-1 rounded bg-white border border-slate-300 math-font text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+
+                            &lt;div id="mission-3" class="p-3 rounded-xl bg-slate-50 border border-slate-200 transition space-y-2"&gt;
+                                &lt;div class="flex items-start justify-between gap-2"&gt;
+                                    &lt;div&gt;
+                                        &lt;span class="font-bold text-slate-900 block"&gt;[미션 3] 수학적 일반화 공식 도출&lt;/span&gt;
+                                        &lt;span class="text-slate-600"&gt;임의의 정수 기울기 &lt;span class="math-font"&gt;m&lt;/span&gt;에 대해 접선이 되기 위한 &lt;span class="math-font"&gt;n&lt;/span&gt;의 식을 추론해 보세요.&lt;/span&gt;
+                                    &lt;/div&gt;
+                                    &lt;button onclick="document.getElementById('generalizationHint').classList.toggle('hidden')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold shrink-0"&gt;힌트&lt;/button&gt;
+                                &lt;/div&gt;
+                                &lt;div id="generalizationHint" class="hidden mt-1 p-2.5 rounded-lg bg-white border border-sky-200 text-slate-700 math-font text-[11px]"&gt;
+                                    -x² + 9 = mx + n ⇒ x² + mx + (n - 9) = 0&lt;br&gt;
+                                    D = m² - 4(n - 9) = 0 ⇒ &lt;strong class="text-amber-700"&gt;n = m²/4 + 9&lt;/strong&gt; (m이 짝수일 때 정수!)
+                                &lt;/div&gt;
+                                &lt;div class="flex items-center gap-2 pt-1 border-t border-slate-200/80"&gt;
+                                    &lt;span class="text-[11px] font-bold text-emerald-700"&gt;✍️ [학습지 기록] 일반화 식: n =&lt;/span&gt;
+                                    &lt;input type="text" data-ws-field="ws_m3_formula" placeholder="예: m^2/4 + 9" class="flex-grow px-2 py-1 rounded bg-white border border-slate-300 math-font text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;!-- Deepening Challenge Panel for Step 4 --&gt;
+                    &lt;div id="deepening-panel" class="hidden hud-panel p-5 rounded-2xl border border-rose-200 space-y-3 flex-grow"&gt;
+                        &lt;div class="flex items-center gap-2"&gt;
+                            &lt;span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-extrabold"&gt;고3 상위권 심화&lt;/span&gt;
+                            &lt;h3 class="text-sm font-bold text-slate-900"&gt;생각 넓히기: 판별식 &lt;span class="math-font"&gt;D &amp;gt; 0&lt;/span&gt;의 함정!&lt;/h3&gt;
+                        &lt;/div&gt;
+                        &lt;p class="text-xs text-slate-700 leading-relaxed"&gt;
+                            실제 게임 지형에서 방어막은 &lt;strong&gt;지면 위쪽(&lt;span class="math-font text-purple-700 font-semibold"&gt;-3 ≤ x ≤ 3, y ≥ 0&lt;/span&gt;)&lt;/strong&gt;에만 존재합니다.
+                            아래 직선 &lt;span class="math-font text-sky-700 font-semibold"&gt;y = mx + 3&lt;/span&gt;을 회전시켜 보세요.
+                        &lt;/p&gt;
+                        &lt;div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-xs space-y-1.5"&gt;
+                            &lt;p class="font-bold text-amber-800"&gt;❓ 도전 발문 (근의 분리와 실근의 위치):&lt;/p&gt;
+                            &lt;p class="text-slate-800"&gt;
+                                기울기 &lt;span class="math-font font-bold"&gt;m = 3&lt;/span&gt;일 때 판별식 &lt;span class="math-font font-bold"&gt;D = 33 &amp;gt; 0&lt;/span&gt;이므로 방정식은 서로 다른 두 실근을 갖습니다. 그렇다면 실제 게임에서도 &lt;strong&gt;2회 관통&lt;/strong&gt;일까요?
+                            &lt;/p&gt;
+                            &lt;button onclick="document.getElementById('deepeningAnswer').classList.toggle('hidden')" class="mt-1 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] transition"&gt;
+                                대수적 해석 확인하기
+                            &lt;/button&gt;
+                            &lt;div id="deepeningAnswer" class="hidden pt-2 text-slate-700 border-t border-amber-200 mt-2 leading-relaxed"&gt;
+                                ✔ &lt;strong&gt;아닙니다! (1회만 명중)&lt;/strong&gt;&lt;br&gt;
+                                두 실근 중 하나는 &lt;span class="math-font"&gt;x ≈ -3.62&lt;/span&gt;로, 방어막의 유효 범위(&lt;span class="math-font"&gt;-3 ≤ x ≤ 3&lt;/span&gt;) 밖 &lt;strong&gt;지하(&lt;span class="math-font"&gt;y &amp;lt; 0&lt;/span&gt;)&lt;/strong&gt;에서 발생합니다. 즉, 실제 게임 엔진은 &lt;span class="math-font"&gt;D ≥ 0&lt;/span&gt; 판별 후 반드시 &lt;strong&gt;실근의 범위(근의 분리)&lt;/strong&gt;를 2차 검증합니다!
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200 space-y-1.5"&gt;
+                            &lt;div class="flex items-center justify-between"&gt;
+                                &lt;label class="text-xs font-bold text-emerald-800"&gt;✍️ [학습지 문항 4] 심화 서술: 실제 1회만 명중하는 수학적 이유&lt;/label&gt;
+                                &lt;span class="text-[10px] text-emerald-600 font-semibold"&gt;자동 저장&lt;/span&gt;
+                            &lt;/div&gt;
+                            &lt;textarea data-ws-field="ws_q4" rows="2" placeholder="D = 33 &gt; 0 임에도 실제 지형(y ≥ 0)에서 교점이 1개뿐인 이유를 근의 범위와 연결해 서술하세요." class="w-full rounded-lg bg-white border border-emerald-300 focus:border-sky-500 focus:outline-none p-2.5 text-xs text-slate-900 placeholder-slate-400"&gt;&lt;/textarea&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Step Bottom Navigation Bar --&gt;
+            &lt;div class="flex items-center justify-between pt-2"&gt;
+                &lt;button id="prevSimStepBtn" onclick="prevSimStep()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm text-xs font-bold transition"&gt;
+                    ← 이전 단계
+                &lt;/button&gt;
+                &lt;button id="nextSimStepBtn" onclick="nextSimStep()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow-lg shadow-sky-600/20 transition"&gt;
+                    다음 단계로 →
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- STEP 5: 핵심 질문 &amp; 정리 --&gt;
+        &lt;section id="section-step-5" class="hidden step-section space-y-6"&gt;
+            &lt;div class="hud-panel rounded-2xl p-6 md:p-8 border border-indigo-200 space-y-6"&gt;
+                &lt;div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4"&gt;
+                    &lt;div&gt;
+                        &lt;span class="text-xs font-bold text-indigo-600 uppercase tracking-wider"&gt;WRAP-UP &amp;amp; STUDENT QUESTIONING&lt;/span&gt;
+                        &lt;h2 class="text-2xl font-extrabold text-slate-900 mt-1"&gt;5단계: 대수와 기하의 통합 정리 &amp;amp; 나만의 핵심 질문 만들기&lt;/h2&gt;
+                    &lt;/div&gt;
+                    &lt;div class="flex gap-2"&gt;
+                        &lt;button onclick="goToStep(3)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition"&gt;
+                            ← 시뮬레이터로 돌아가기
+                        &lt;/button&gt;
+                        &lt;button onclick="goToStep(6)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition"&gt;
+                            📝 디지털 탐구 학습지 완성하기 →
+                        &lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Master Summary Table --&gt;
+                &lt;div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm"&gt;
+                    &lt;table class="w-full text-left border-collapse text-xs md:text-sm bg-white"&gt;
+                        &lt;thead&gt;
+                            &lt;tr class="bg-slate-100 text-slate-700 border-b border-slate-200"&gt;
+                                &lt;th class="p-3.5 font-bold"&gt;판별식 &lt;span class="math-font text-sky-700"&gt;D = b² - 4ac&lt;/span&gt;&lt;/th&gt;
+                                &lt;th class="p-3.5 font-bold"&gt;방정식 &lt;span class="math-font"&gt;f(x) = g(x)&lt;/span&gt;의 근&lt;/th&gt;
+                                &lt;th class="p-3.5 font-bold"&gt;두 그래프의 위치 관계&lt;/th&gt;
+                                &lt;th class="p-3.5 font-bold"&gt;게임 엔진 레이캐스팅 판정&lt;/th&gt;
+                            &lt;/tr&gt;
+                        &lt;/thead&gt;
+                        &lt;tbody class="divide-y divide-slate-200"&gt;
+                            &lt;tr class="hover:bg-rose-50/40"&gt;
+                                &lt;td class="p-3.5 math-font font-extrabold text-rose-600"&gt;D &amp;gt; 0&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;서로 다른 두 실근&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;서로 다른 두 점에서 만난다&lt;/td&gt;
+                                &lt;td class="p-3.5 font-bold text-rose-600"&gt;💥 관통 (HIT · 2회 충돌)&lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr class="hover:bg-amber-50/40"&gt;
+                                &lt;td class="p-3.5 math-font font-extrabold text-amber-600"&gt;D = 0&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;중근 (서로 같은 두 실근)&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;한 점에서 만난다 (접한다)&lt;/td&gt;
+                                &lt;td class="p-3.5 font-bold text-amber-600"&gt;⚡ 외벽 스침 (GRAZE · 접선)&lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr class="hover:bg-slate-50"&gt;
+                                &lt;td class="p-3.5 math-font font-extrabold text-slate-600"&gt;D &amp;lt; 0&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;서로 다른 두 &lt;strong&gt;허근&lt;/strong&gt;&lt;/td&gt;
+                                &lt;td class="p-3.5 text-slate-800"&gt;만나지 않는다 (교점 0개)&lt;/td&gt;
+                                &lt;td class="p-3.5 font-bold text-slate-600"&gt;🛡️ 빗나감 (MISS · 회피 성공)&lt;/td&gt;
+                            &lt;/tr&gt;
+                        &lt;/tbody&gt;
+                    &lt;/table&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Student Question Generation Box --&gt;
+                &lt;div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2"&gt;
+                    &lt;div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3"&gt;
+                        &lt;h3 class="text-sm font-bold text-sky-700"&gt;✍️ [학생 질문 생성 활동] 오늘 수업을 마치고 떠오른 나만의 수학 질문&lt;/h3&gt;
+                        &lt;p class="text-xs text-slate-600"&gt;
+                            예시: "방어막이 이차함수가 아니라 원(x² + y² = 9) 모양이라면 판별식을 어떻게 쓸 수 있을까?", "레이저가 직선이 아니라 포물선 탄도(곡사포)라면 어떻게 판정할까?"
+                        &lt;/p&gt;
+                        &lt;textarea id="studentQuestionInput" data-ws-field="ws_q5" rows="3" placeholder="여기에 나만의 탐구 질문을 작성해 보세요... (디지털 학습지에 자동 반영됩니다)" class="w-full rounded-xl bg-white border border-slate-300 focus:border-sky-500 focus:outline-none p-3 text-sm text-slate-900 placeholder-slate-400 shadow-inner"&gt;&lt;/textarea&gt;
+                        &lt;div class="flex justify-end"&gt;
+                            &lt;button onclick="addStudentQuestion()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md shadow-sky-600/20 transition"&gt;
+                                질문 보드에 등록하기 +
+                            &lt;/button&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3"&gt;
+                        &lt;div class="flex items-center justify-between"&gt;
+                            &lt;h3 class="text-sm font-bold text-emerald-700"&gt;💡 우리 반 탐구 질문 아카이브&lt;/h3&gt;
+                            &lt;span class="text-[11px] text-slate-500"&gt;실시간 공유 보드&lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;div id="questionArchiveList" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs"&gt;
+                            &lt;div class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm text-slate-700"&gt;
+                                &lt;span class="text-sky-600 font-bold"&gt;[예시 질문 1]&lt;/span&gt; 직선과 이차함수가 접할 때의 접선 기울기 m을 미분 없이 판별식 D=0만으로 항상 구할 수 있나요?
+                            &lt;/div&gt;
+                            &lt;div class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm text-slate-700"&gt;
+                                &lt;span class="text-purple-600 font-bold"&gt;[예시 질문 2]&lt;/span&gt; 3D FPS 게임에서는 공간좌표의 직선과 곡면의 교점을 판별식으로 어떻게 확장하나요?
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- STEP 6: 학생용 디지털 탐구 학습지 --&gt;
+        &lt;section id="section-step-6" class="hidden step-section space-y-6"&gt;
+            &lt;div class="hud-panel rounded-2xl p-6 md:p-8 border border-emerald-200 space-y-6"&gt;
+                
+                &lt;!-- Worksheet Header &amp; Student Identity --&gt;
+                &lt;div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-800 pb-5"&gt;
+                    &lt;div&gt;
+                        &lt;div class="flex items-center gap-2"&gt;
+                            &lt;span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-extrabold"&gt;고1 공통수학1 · 탐구 활동지&lt;/span&gt;
+                            &lt;span class="text-xs text-slate-500 font-semibold"&gt;실시간 자동 저장됨&lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1"&gt;
+                            이차함수와 직선의 위치 관계 탐구 학습지
+                        &lt;/h2&gt;
+                        &lt;p class="text-xs text-slate-600 mt-1"&gt;
+                            시뮬레이터 단계에서 입력한 내용은 자동으로 동기화되며, 학습지에서도 직접 수정·보완하여 인쇄(PDF 제출)할 수 있습니다.
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200"&gt;
+                        &lt;div class="flex items-center gap-1.5"&gt;
+                            &lt;label class="text-xs font-bold text-slate-700"&gt;학번:&lt;/label&gt;
+                            &lt;input type="text" data-ws-field="ws_student_id" placeholder="예: 10315" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"&gt;
+                        &lt;/div&gt;
+                        &lt;div class="flex items-center gap-1.5"&gt;
+                            &lt;label class="text-xs font-bold text-slate-700"&gt;이름:&lt;/label&gt;
+                            &lt;input type="text" data-ws-field="ws_student_name" placeholder="홍길동" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"&gt;
+                        &lt;/div&gt;
+                        &lt;button onclick="submitToGoogleSheet(true)" class="no-print px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow-sm transition"&gt;
+                            ☁️ 시트 즉시 제출
+                        &lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Action Toolbar (No-Print) --&gt;
+                &lt;div class="no-print flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200"&gt;
+                    &lt;div class="flex items-center gap-3"&gt;
+                        &lt;span class="text-xs font-bold text-emerald-900"&gt;📊 작성 진행률:&lt;/span&gt;
+                        &lt;div class="w-36 h-2.5 bg-white rounded-full overflow-hidden border border-emerald-200"&gt;
+                            &lt;div id="worksheetProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"&gt;&lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;span id="worksheetProgressText" class="math-font text-xs font-extrabold text-emerald-800"&gt;0 / 10 문항 완료&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="flex flex-wrap items-center gap-2"&gt;
+                        &lt;button onclick="copyWorksheetSummary()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold shadow-sm transition flex items-center gap-1.5"&gt;
+                            &lt;span&gt;📋&lt;/span&gt;
+                            &lt;span&gt;답안 텍스트 복사 (패들렛·클래스룸 제출용)&lt;/span&gt;
+                        &lt;/button&gt;
+                        &lt;button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5"&gt;
+                            &lt;span&gt;🖨️&lt;/span&gt;
+                            &lt;span&gt;학습지 인쇄 / PDF 저장&lt;/span&gt;
+                        &lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Question 0: 전시학습 점검 기록 --&gt;
+                &lt;div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md"&gt;전시학습 확인 (Step 1 연계)&lt;/span&gt;
+                        &lt;button onclick="goToStep(1)" class="no-print text-xs font-bold text-sky-600 hover:underline"&gt;도입 화면으로 이동 →&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;div class="grid grid-cols-1 md:grid-cols-3 gap-3"&gt;
+                        &lt;div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1.5"&gt;
+                            &lt;span class="text-xs font-bold text-purple-700"&gt;[개념 1] 교점의 x좌표&lt;/span&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_1" placeholder="방정식 f(x)=g(x)의 실근" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900"&gt;
+                        &lt;/div&gt;
+                        &lt;div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1.5"&gt;
+                            &lt;span class="text-xs font-bold text-amber-700"&gt;[개념 2] 판별식 D의 역할&lt;/span&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_2" placeholder="실근의 개수 판별" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900"&gt;
+                        &lt;/div&gt;
+                        &lt;div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1.5"&gt;
+                            &lt;span class="text-xs font-bold text-rose-700"&gt;[개념 3] D &amp;lt; 0 일 때 근&lt;/span&gt;
+                            &lt;input type="text" data-ws-field="ws_prior_3" placeholder="서로 다른 두 허근" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900"&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Question 1: 탐구① x축과의 위치 관계 --&gt;
+                &lt;div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;span class="text-xs font-extrabold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-md"&gt;탐구 활동 1 (Step 2 연계)&lt;/span&gt;
+                        &lt;button onclick="goToStep(2)" class="no-print text-xs font-bold text-sky-600 hover:underline"&gt;시뮬레이터에서 확인 →&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;h3 class="text-sm md:text-base font-bold text-slate-900"&gt;
+                        1. 방어막 함수 &lt;span class="math-font text-purple-700"&gt;y = -x² + k&lt;/span&gt;에서 &lt;span class="math-font"&gt;k = -4&lt;/span&gt;일 때, 그래프는 &lt;span class="math-font"&gt;x&lt;/span&gt;축(지면)과 만나지 않습니다. 이때 이차방정식 &lt;span class="math-font"&gt;-x² - 4 = 0&lt;/span&gt;의 근이 사라진 것인지, 아니면 어떤 상태인지 판별식 &lt;span class="math-font"&gt;D&lt;/span&gt;와 연결하여 서술하시오.
+                    &lt;/h3&gt;
+                    &lt;textarea data-ws-field="ws_q1" rows="3" placeholder="예: 판별식 D = -16 &lt; 0 이므로 실근이 존재하지 않아 좌표평면(실수 축) 위의 x축과 교점이 생기지 않을 뿐, 복소수 범위에서 서로 다른 두 허근(x = ±2i)을 갖는다." class="w-full rounded-xl bg-white border border-slate-300 focus:border-sky-500 focus:outline-none p-3 text-sm text-slate-900"&gt;&lt;/textarea&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Question 2 &amp; 3: 탐구② 레이캐스팅 시뮬레이션 기록 --&gt;
+                &lt;div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4"&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;span class="text-xs font-extrabold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-md"&gt;탐구 활동 2 (Step 3 연계)&lt;/span&gt;
+                        &lt;button onclick="goToStep(3)" class="no-print text-xs font-bold text-sky-600 hover:underline"&gt;레이캐스팅 시뮬레이터로 이동 →&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;h3 class="text-sm md:text-base font-bold text-slate-900"&gt;
+                        2. 방어막 &lt;span class="math-font text-purple-700"&gt;y = -x² + 9&lt;/span&gt;와 레이저 직선 &lt;span class="math-font text-sky-700"&gt;y = mx + n&lt;/span&gt;의 위치 관계를 시뮬레이션하고, 아래 빈칸을 채우시오.
+                    &lt;/h3&gt;
+
+                    &lt;div class="grid grid-cols-1 md:grid-cols-3 gap-4"&gt;
+                        &lt;div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2"&gt;
+                            &lt;span class="text-xs font-bold text-amber-700"&gt;[미션 1] 외벽 스침 (D = 0)&lt;/span&gt;
+                            &lt;p class="text-xs text-slate-600"&gt;기울기 &lt;span class="math-font font-bold"&gt;m = 2&lt;/span&gt;일 때 접하기 위한 &lt;span class="math-font"&gt;y&lt;/span&gt;절편 &lt;span class="math-font"&gt;n&lt;/span&gt;의 값:&lt;/p&gt;
+                            &lt;div class="flex items-center gap-2"&gt;
+                                &lt;span class="math-font font-bold text-sm"&gt;n =&lt;/span&gt;
+                                &lt;input type="text" data-ws-field="ws_m1_n" placeholder="정답 입력" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 math-font text-sm font-bold text-slate-900"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2"&gt;
+                            &lt;span class="text-xs font-bold text-slate-700"&gt;[미션 2] 회피 성공 (D &amp;lt; 0)&lt;/span&gt;
+                            &lt;p class="text-xs text-slate-600"&gt;기울기 &lt;span class="math-font font-bold"&gt;m = -1&lt;/span&gt;일 때 만나지 않기 위한 정수 &lt;span class="math-font"&gt;n&lt;/span&gt;의 범위:&lt;/p&gt;
+                            &lt;div class="flex items-center gap-2"&gt;
+                                &lt;span class="math-font font-bold text-sm"&gt;n &amp;gt;&lt;/span&gt;
+                                &lt;input type="text" data-ws-field="ws_m2_n" placeholder="경계값 입력" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 math-font text-sm font-bold text-slate-900"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2"&gt;
+                            &lt;span class="text-xs font-bold text-emerald-700"&gt;[미션 3] 수학적 일반화&lt;/span&gt;
+                            &lt;p class="text-xs text-slate-600"&gt;임의의 기울기 &lt;span class="math-font font-bold"&gt;m&lt;/span&gt;에 대해 접선이 되기 위한 &lt;span class="math-font"&gt;n&lt;/span&gt;의 관계식:&lt;/p&gt;
+                            &lt;div class="flex items-center gap-2"&gt;
+                                &lt;span class="math-font font-bold text-sm"&gt;n =&lt;/span&gt;
+                                &lt;input type="text" data-ws-field="ws_m3_formula" placeholder="m에 대한 식" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 math-font text-sm font-bold text-slate-900"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+
+                    &lt;div class="space-y-1.5 pt-1"&gt;
+                        &lt;label class="text-xs font-bold text-slate-800"&gt;2-2. 위 미션 3의 일반화 식을 판별식 &lt;span class="math-font"&gt;D = 0&lt;/span&gt;을 이용하여 유도하는 풀이 과정을 적으시오.&lt;/label&gt;
+                        &lt;textarea data-ws-field="ws_q2_process" rows="3" placeholder="-x² + 9 = mx + n 을 정리하면 x² + mx + (n - 9) = 0 이고, 판별식 D = m² - 4(n - 9) = 0 에서..." class="w-full rounded-xl bg-white border border-slate-300 focus:border-sky-500 focus:outline-none p-3 text-sm text-slate-900 math-font"&gt;&lt;/textarea&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Question 4: 심화 생각 넓히기 --&gt;
+                &lt;div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md"&gt;탐구 활동 3 · 심화 (Step 4 연계)&lt;/span&gt;
+                        &lt;button onclick="goToStep(4)" class="no-print text-xs font-bold text-sky-600 hover:underline"&gt;심화 모드에서 확인 →&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;h3 class="text-sm md:text-base font-bold text-slate-900"&gt;
+                        3. 지면 위쪽(&lt;span class="math-font"&gt;-3 ≤ x ≤ 3, y ≥ 0&lt;/span&gt;)에만 존재하는 방어막 &lt;span class="math-font"&gt;y = -x² + 9&lt;/span&gt;에 레이저 &lt;span class="math-font"&gt;y = 3x + 3&lt;/span&gt;을 발사할 때, 연립방정식의 판별식은 &lt;span class="math-font"&gt;D = 33 &amp;gt; 0&lt;/span&gt;이지만 실제 명중 횟수는 1회뿐입니다. 그 이유를 서술하시오.
+                    &lt;/h3&gt;
+                    &lt;textarea data-ws-field="ws_q4" rows="3" placeholder="두 실근 중 하나가 방어막의 유효 정의역(-3 ≤ x ≤ 3) 밖인 지면 아래(y &lt; 0)에서 발생하기 때문이다..." class="w-full rounded-xl bg-white border border-slate-300 focus:border-sky-500 focus:outline-none p-3 text-sm text-slate-900"&gt;&lt;/textarea&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Question 5: 나만의 핵심 질문 --&gt;
+                &lt;div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md"&gt;탐구 활동 4 · 성찰 및 질문 생성 (Step 5 연계)&lt;/span&gt;
+                        &lt;button onclick="goToStep(5)" class="no-print text-xs font-bold text-sky-600 hover:underline"&gt;질문 아카이브 보기 →&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;h3 class="text-sm md:text-base font-bold text-slate-900"&gt;
+                        4. 오늘 수업을 통해 새롭게 알게 된 점과, 더 탐구해보고 싶은 나만의 수학 질문을 작성하시오.
+                    &lt;/h3&gt;
+                    &lt;textarea data-ws-field="ws_q5" rows="3" placeholder="예: 판별식이 단순한 공식이 아니라 컴퓨터 게임 엔진의 충돌 판정 알고리즘에 쓰인다는 점이 흥미로웠다. 다음에는 포물선과 포물선의 교점 판정도 탐구해보고 싶다." class="w-full rounded-xl bg-white border border-slate-300 focus:border-sky-500 focus:outline-none p-3 text-sm text-slate-900"&gt;&lt;/textarea&gt;
+                &lt;/div&gt;
+
+                &lt;!-- Bottom Reset / Navigation --&gt;
+                &lt;div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200"&gt;
+                    &lt;button onclick="resetWorksheetData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition"&gt;
+                        🗑️ 학습지 작성 내용 초기화
+                    &lt;/button&gt;
+                    &lt;div class="flex gap-2"&gt;
+                        &lt;button onclick="goToStep(1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"&gt;
+                            처음으로 (1단계)
+                        &lt;/button&gt;
+                        &lt;button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg shadow-emerald-600/20 transition"&gt;
+                            🖨️ 학습지 PDF 저장 / 인쇄하기
+                        &lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;!-- TEACHER REALTIME ANONYMIZED SUBMISSIONS DASHBOARD (Visible ONLY in Teacher Mode) --&gt;
+        &lt;section id="teacherLiveDashboard" class="hidden mt-8 hud-panel rounded-2xl p-6 border-2 border-indigo-300 space-y-4"&gt;
+            &lt;div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4"&gt;
+                &lt;div&gt;
+                    &lt;div class="flex items-center gap-2"&gt;
+                        &lt;span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"&gt;&lt;/span&gt;
+                        &lt;span class="text-xs font-extrabold text-indigo-700 uppercase tracking-wider"&gt;TEACHER LIVE MONITORING · 개인정보 보호 모드&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;h2 class="text-xl font-extrabold text-slate-900 mt-0.5"&gt;
+                        📊 실시간 학생 탐구 답안 현황 (이름 비공개 · 학번/답안 실시간 수신)
+                    &lt;/h2&gt;
+                &lt;/div&gt;
+                &lt;div class="flex items-center gap-2"&gt;
+                    &lt;span id="teacherSubmissionCount" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-extrabold math-font"&gt;
+                        제출 학생: 0명
+                    &lt;/span&gt;
+                    &lt;button onclick="fetchTeacherLiveFeed()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition"&gt;
+                        🔄 지금 새로고침
+                    &lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="overflow-x-auto rounded-xl border border-slate-200"&gt;
+                &lt;table class="w-full text-left border-collapse text-xs bg-white"&gt;
+                    &lt;thead&gt;
+                        &lt;tr class="bg-slate-100 text-slate-700 border-b border-slate-200"&gt;
+                            &lt;th class="p-3 font-bold whitespace-nowrap"&gt;제출시각&lt;/th&gt;
+                            &lt;th class="p-3 font-bold whitespace-nowrap"&gt;학번 (이름삭제)&lt;/th&gt;
+                            &lt;th class="p-3 font-bold"&gt;전시학습 (1/2/3)&lt;/th&gt;
+                            &lt;th class="p-3 font-bold"&gt;탐구① (k=-4 해석)&lt;/th&gt;
+                            &lt;th class="p-3 font-bold whitespace-nowrap"&gt;탐구② 미션 (n / 조건 / 식)&lt;/th&gt;
+                            &lt;th class="p-3 font-bold"&gt;심화 (근의 분리)&lt;/th&gt;
+                            &lt;th class="p-3 font-bold"&gt;학생 핵심 질문&lt;/th&gt;
+                        &lt;/tr&gt;
+                    &lt;/thead&gt;
+                    &lt;tbody id="teacherFeedTableBody" class="divide-y divide-slate-200"&gt;
+                        &lt;tr&gt;
+                            &lt;td colspan="7" class="p-6 text-center text-slate-400 font-medium"&gt;
+                                학생들이 답안을 입력하면 이름 없이 실시간으로 이곳에 표시됩니다.
+                            &lt;/td&gt;
+                        &lt;/tr&gt;
+                    &lt;/tbody&gt;
+                &lt;/table&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+    &lt;/main&gt;
+
+    &lt;!-- Toast Notification --&gt;
+    &lt;div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"&gt;
+        &lt;div class="bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs md:text-sm font-bold"&gt;
+            &lt;span id="toastIcon" class="text-lg"&gt;🎉&lt;/span&gt;
+            &lt;span id="toastMessage"&gt;미션 달성!&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script&gt;
+        // ==========================================
+        // 1. GLOBAL STATE, ROLE AUTH &amp; APPS SCRIPT SYNC
+        // ==========================================
+        let synth = null;
+        function initAudio() {
+            if (!synth &amp;&amp; typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+
+        const state = {
+            role: 'student',
+            studentId: '',
+            studentName: '',
+            teacherCode: '',
+            isGasEnv: (typeof google !== 'undefined' &amp;&amp; google.script &amp;&amp; google.script.run),
+            syncActive: false,
+            lockActive: false,
+            step: 1,
+            k: 9,
+            m: 1,
+            n: 5,
+            soundEnabled: false,
+            missionsCompleted: { 1: false, 2: false, 3: false },
+            laserAnimation: {
+                active: false,
+                progress: 0,
+                hitType: 'HIT',
+                sparks: []
+            }
+        };
+
+        function runGas(funcName, arg) {
+            return new Promise((resolve, reject) =&gt; {
+                if (!state.isGasEnv) {
+                    reject(new Error('Not in Apps Script environment'));
+                    return;
+                }
+                const runner = google.script.run
+                    .withSuccessHandler(res =&gt; resolve(res))
+                    .withFailureHandler(err =&gt; reject(err));
+                if (arg !== undefined) runner[funcName](arg);
+                else runner[funcName]();
+            });
+        }
+
+        const WS_STORAGE_KEY = 'aegis_raycast_worksheet_v5';
+        const SESSION_STORAGE_KEY = 'aegis_session_config_v5';
+        const WS_REQUIRED_FIELDS = [
+            'ws_prior_1', 'ws_prior_2', 'ws_prior_3',
+            'ws_q1', 'ws_m1_n', 'ws_m2_n', 'ws_m3_formula', 'ws_q2_process', 'ws_q4', 'ws_q5'
+        ];
+
+        let syncTimer = null;
+        let pollTimer = null;
+
+        function switchLoginTab(role) {
+            const tabS = document.getElementById('tabStudentRole');
+            const tabT = document.getElementById('tabTeacherRole');
+            const formS = document.getElementById('studentLoginForm');
+            const formT = document.getElementById('teacherLoginForm');
+
+            if (role === 'student') {
+                tabS.className = 'py-2.5 rounded-xl text-xs md:text-sm font-extrabold bg-white text-sky-700 shadow-sm transition';
+                tabT.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+                formS.classList.remove('hidden');
+                formT.classList.add('hidden');
+            } else {
+                tabT.className = 'py-2.5 rounded-xl text-xs md:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition';
+                tabS.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+                formT.classList.remove('hidden');
+                formS.classList.add('hidden');
+            }
+        }
+
+        function openRoleModal() {
+            document.getElementById('loginStudentId').value = state.studentId || '';
+            document.getElementById('loginStudentName').value = state.studentName || '';
+            document.getElementById('roleLoginModal').classList.remove('hidden');
+        }
+
+        function updateScriptUrlBadge() {
+            const badge = document.getElementById('scriptStatusBadge');
+            if (state.isGasEnv) {
+                badge.textContent = '✅ 구글 시트 서버 자동 연결됨';
+                badge.className = 'font-bold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else {
+                badge.textContent = '💾 미리보기 로컬 모드';
+                badge.className = 'font-bold px-2.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+            }
+        }
+
+        function loginAsStudent() {
+            const id = document.getElementById('loginStudentId').value.trim();
+            const name = document.getElementById('loginStudentName').value.trim();
+
+            if (!id || !name) {
+                showToast('⚠️', '학번과 이름을 모두 입력해 주세요.');
+                return;
+            }
+
+            state.role = 'student';
+            state.studentId = id;
+            state.studentName = name;
+
+            syncWorksheetField('ws_student_id', id);
+            syncWorksheetField('ws_student_name', name);
+
+            saveSessionConfig();
+            applyRoleUI();
+            document.getElementById('roleLoginModal').classList.add('hidden');
+            showToast('🎓', `${id} ${name} 학생으로 입장했습니다!`);
+        }
+
+        async function loginAsTeacher() {
+            const code = document.getElementById('loginTeacherCode').value.trim();
+
+            if (!code) {
+                showToast('⚠️', '교사용 접속 코드를 입력해 주세요.');
+                return;
+            }
+
+            if (state.isGasEnv) {
+                try {
+                    const json = await runGas('apiVerifyTeacher', code);
+                    if (!json.valid) {
+                        showToast('❌', json.message || '교사용 코드가 올바르지 않습니다.');
+                        return;
+                    }
+                } catch (err) {
+                    showToast('⚠️', '서버 인증 중 오류가 발생했습니다.');
+                    return;
+                }
+            } else if (code !== 'MATH2026') {
+                showToast('❌', '로컬 모드 기본 교사 코드는 MATH2026 입니다.');
+                return;
+            }
+
+            state.role = 'teacher';
+            state.teacherCode = code;
+
+            saveSessionConfig();
+            applyRoleUI();
+            document.getElementById('roleLoginModal').classList.add('hidden');
+            showToast('👨‍🏫', '교사용 제어 대시보드로 입장했습니다.');
+        }
+
+        function saveSessionConfig() {
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+                role: state.role,
+                studentId: state.studentId,
+                studentName: state.studentName,
+                teacherCode: state.teacherCode
+            }));
+        }
+
+        function loadSessionConfig() {
+            try {
+                const cfg = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}');
+                if (cfg.role === 'teacher' &amp;&amp; cfg.teacherCode) {
+                    state.role = 'teacher';
+                    state.teacherCode = cfg.teacherCode;
+                    applyRoleUI();
+                    document.getElementById('roleLoginModal').classList.add('hidden');
+                } else if (cfg.role === 'student' &amp;&amp; cfg.studentId &amp;&amp; cfg.studentName) {
+                    state.role = 'student';
+                    state.studentId = cfg.studentId;
+                    state.studentName = cfg.studentName;
+                    applyRoleUI();
+                    document.getElementById('roleLoginModal').classList.add('hidden');
+                }
+            } catch (e) {}
+        }
+
+        function applyRoleUI() {
+            const userBadge = document.getElementById('activeUserBadge');
+            const cloudBadge = document.getElementById('cloudSyncIndicator');
+            const teacherBar = document.getElementById('teacherControlBar');
+            const teacherDash = document.getElementById('teacherLiveDashboard');
+            const lockOverlay = document.getElementById('studentLockOverlay');
+
+            if (pollTimer) clearInterval(pollTimer);
+
+            if (state.isGasEnv) {
+                cloudBadge.textContent = '☁️ 구글 시트 실시간 연동 중';
+                cloudBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else {
+                cloudBadge.textContent = '💾 로컬 브라우저 저장 모드';
+                cloudBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+            }
+
+            if (state.role === 'teacher') {
+                userBadge.textContent = '👨‍🏫 교사용 모드 (제어 권한 활성)';
+                userBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200';
+                teacherBar.classList.remove('hidden');
+                teacherDash.classList.remove('hidden');
+                lockOverlay.classList.add('hidden');
+
+                if (state.isGasEnv) {
+                    fetchTeacherLiveFeed();
+                    pollTimer = setInterval(fetchTeacherLiveFeed, 4000);
+                }
+            } else {
+                userBadge.textContent = `🎓 학생: ${state.studentId} ${state.studentName}`;
+                userBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200';
+                teacherBar.classList.add('hidden');
+                teacherDash.classList.add('hidden');
+
+                if (state.isGasEnv) {
+                    pollStudentControlState();
+                    pollTimer = setInterval(pollStudentControlState, 2500);
+                }
+            }
+        }
+
+        function toggleTeacherSync() {
+            state.syncActive = !state.syncActive;
+            updateTeacherControlButtons();
+            pushTeacherControlState();
+            showToast('📡', state.syncActive ? '학생 화면이 교사 화면을 실시간으로 따라옵니다.' : '학생 화면 동기화를 해제했습니다.');
+        }
+
+        function toggleTeacherLock() {
+            state.lockActive = !state.lockActive;
+            if (state.lockActive) state.syncActive = true;
+            updateTeacherControlButtons();
+            pushTeacherControlState();
+            showToast(state.lockActive ? '🔒' : '🔓', state.lockActive ? '학생 화면 조작을 잠갔습니다.' : '학생 화면 잠금을 해제했습니다.');
+        }
+
+        function updateTeacherControlButtons() {
+            const btnSync = document.getElementById('btnToggleSync');
+            const lblSync = document.getElementById('labelToggleSync');
+            const btnLock = document.getElementById('btnToggleLock');
+            const lblLock = document.getElementById('labelToggleLock');
+
+            if (state.syncActive) {
+                btnSync.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950 shadow-md flex items-center gap-1.5 transition';
+                lblSync.textContent = '학생 화면 따라오기: ON';
+            } else {
+                btnSync.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center gap-1.5 transition';
+                lblSync.textContent = '학생 화면 따라오기: OFF';
+            }
+
+            if (state.lockActive) {
+                btnLock.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500 text-white shadow-md flex items-center gap-1.5 transition';
+                lblLock.textContent = '학생 화면 잠금: ON';
+            } else {
+                btnLock.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center gap-1.5 transition';
+                lblLock.textContent = '학생 화면 잠금: OFF';
+            }
+        }
+
+        async function pushTeacherControlState() {
+            if (state.role !== 'teacher' || !state.isGasEnv) return;
+            try {
+                await runGas('apiUpdateControl', {
+                    code: state.teacherCode,
+                    syncActive: state.syncActive,
+                    lockActive: state.lockActive,
+                    teacherStep: state.step,
+                    k: state.k,
+                    m: state.m,
+                    n: state.n
+                });
+            } catch (e) {}
+        }
+
+        async function pollStudentControlState() {
+            if (state.role !== 'student' || !state.isGasEnv) return;
+            try {
+                const json = await runGas('apiGetState');
+                if (json &amp;&amp; json.status === 'ok' &amp;&amp; json.state) {
+                    const st = json.state;
+                    const lockOverlay = document.getElementById('studentLockOverlay');
+                    if (st.lockActive) {
+                        lockOverlay.classList.remove('hidden');
+                    } else {
+                        lockOverlay.classList.add('hidden');
+                    }
+
+                    if (st.syncActive) {
+                        if (state.step !== st.teacherStep) {
+                            goToStep(st.teacherStep, true);
+                        }
+                        if (state.k !== st.k || state.m !== st.m || state.n !== st.n) {
+                            state.k = st.k;
+                            state.m = st.m;
+                            state.n = st.n;
+                            document.getElementById('kSlider').value = st.k;
+                            document.getElementById('mSlider').value = st.m;
+                            document.getElementById('nSlider').value = st.n;
+                            updateSimulation();
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function fetchTeacherLiveFeed() {
+            if (state.role !== 'teacher' || !state.isGasEnv) return;
+            try {
+                const json = await runGas('apiGetTeacherFeed', state.teacherCode);
+                if (json &amp;&amp; json.status === 'ok') {
+                    renderTeacherFeedTable(json.submissions || []);
+                    if (json.state) {
+                        state.syncActive = json.state.syncActive;
+                        state.lockActive = json.state.lockActive;
+                        updateTeacherControlButtons();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function renderTeacherFeedTable(list) {
+            const tbody = document.getElementById('teacherFeedTableBody');
+            const countBadge = document.getElementById('teacherSubmissionCount');
+            countBadge.textContent = `제출 학생: ${list.length}명`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `&lt;tr&gt;&lt;td colspan="7" class="p-6 text-center text-slate-400"&gt;아직 제출된 학생 답안이 없습니다.&lt;/td&gt;&lt;/tr&gt;`;
+                return;
+            }
+
+            const esc = (str) =&gt; String(str || '-').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');
+            tbody.innerHTML = list.map(item =&gt; `
+                &lt;tr class="hover:bg-indigo-50/40 align-top"&gt;
+                    &lt;td class="p-3 math-font text-[11px] text-slate-500 whitespace-nowrap"&gt;${esc(item.timestamp)}&lt;/td&gt;
+                    &lt;td class="p-3 font-extrabold text-indigo-700 math-font whitespace-nowrap"&gt;${esc(item.studentId)} &lt;span class="text-[10px] font-normal text-slate-400"&gt;(익명)&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="p-3 text-slate-700 space-y-1 max-w-xs"&gt;
+                        &lt;div&gt;&lt;span class="font-bold text-purple-600"&gt;①&lt;/span&gt; ${esc(item.prior_1)}&lt;/div&gt;
+                        &lt;div&gt;&lt;span class="font-bold text-amber-600"&gt;②&lt;/span&gt; ${esc(item.prior_2)}&lt;/div&gt;
+                        &lt;div&gt;&lt;span class="font-bold text-rose-600"&gt;③&lt;/span&gt; ${esc(item.prior_3)}&lt;/div&gt;
+                    &lt;/td&gt;
+                    &lt;td class="p-3 text-slate-800 max-w-xs"&gt;${esc(item.ws_q1)}&lt;/td&gt;
+                    &lt;td class="p-3 math-font text-slate-800 whitespace-nowrap"&gt;
+                        &lt;div&gt;m=2 접선 n: &lt;strong class="text-amber-700"&gt;${esc(item.ws_m1_n)}&lt;/strong&gt;&lt;/div&gt;
+                        &lt;div&gt;m=-1 회피: &lt;strong class="text-sky-700"&gt;n &amp;gt; ${esc(item.ws_m2_n)}&lt;/strong&gt;&lt;/div&gt;
+                        &lt;div&gt;일반화: &lt;strong class="text-emerald-700"&gt;n = ${esc(item.ws_m3_formula)}&lt;/strong&gt;&lt;/div&gt;
+                    &lt;/td&gt;
+                    &lt;td class="p-3 text-slate-800 max-w-xs"&gt;${esc(item.ws_q4)}&lt;/td&gt;
+                    &lt;td class="p-3 text-slate-800 max-w-xs"&gt;${esc(item.ws_q5)}&lt;/td&gt;
+                &lt;/tr&gt;
+            `).join('');
+        }
+
+        function scrollToTeacherFeed() {
+            document.getElementById('teacherLiveDashboard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scheduleSheetSync() {
+            if (state.role !== 'student' || !state.isGasEnv) return;
+            if (syncTimer) clearTimeout(syncTimer);
+            syncTimer = setTimeout(() =&gt; {
+                submitToGoogleSheet(false);
+            }, 1500);
+        }
+
+        async function submitToGoogleSheet(manualToast) {
+            if (!state.isGasEnv) {
+                if (manualToast) showToast('⚠️', 'Apps Script 배포 환경에서 실행 시 자동 연동됩니다.');
+                return;
+            }
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || '{}'); } catch (e) {}
+
+            const sId = saved.ws_student_id || state.studentId;
+            const sName = saved.ws_student_name || state.studentName;
+            if (!sId || !sName) {
+                if (manualToast) showToast('⚠️', '학번과 이름을 먼저 입력해 주세요.');
+                return;
+            }
+
+            try {
+                const json = await runGas('apiSubmitAnswers', {
+                    studentId: sId,
+                    studentName: sName,
+                    data: saved
+                });
+                if (json &amp;&amp; json.status === 'ok' &amp;&amp; manualToast) {
+                    showToast('☁️', '누적 시트 및 최종 답안 시트에 성공적으로 저장되었습니다!');
+                }
+            } catch (e) {
+                if (manualToast) showToast('❌', '시트 전송 중 오류가 발생했습니다.');
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!synth) return;
+            if (Tone.context.state !== 'running') Tone.start();
+
+            const now = Tone.now();
+            if (type === 'HIT') {
+                synth.triggerAttackRelease(["C5", "G4", "C3"], "16n", now);
+            } else if (type === 'GRAZE') {
+                synth.triggerAttackRelease(["A5", "E6"], "8n", now);
+            } else if (type === 'MISS') {
+                synth.triggerAttackRelease(["E4", "B3"], "16n", now);
+            } else if (type === 'MISSION') {
+                synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+            }
+        }
+
+        document.getElementById('soundToggleBtn').addEventListener('click', () =&gt; {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (state.soundEnabled) {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                icon.textContent = '🔊';
+                label.textContent = '효과음 ON';
+                label.classList.add('text-sky-600');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = '효과음 OFF';
+                label.classList.remove('text-sky-600');
+            }
+        });
+
+        document.getElementById('teacherNoteToggle').addEventListener('click', () =&gt; {
+            document.getElementById('teacherGuideDrawer').classList.toggle('hidden');
+        });
+
+        // ==========================================
+        // 2. DIGITAL WORKSHEET SYNC &amp; STORAGE
+        // ==========================================
+        function loadWorksheetData() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+
+            document.querySelectorAll('[data-ws-field]').forEach(el =&gt; {
+                const key = el.getAttribute('data-ws-field');
+                if (saved[key] !== undefined) {
+                    el.value = saved[key];
+                }
+            });
+            updateWorksheetProgress();
+        }
+
+        function syncWorksheetField(fieldKey, value) {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+            saved[fieldKey] = value;
+            localStorage.setItem(WS_STORAGE_KEY, JSON.stringify(saved));
+
+            document.querySelectorAll(`[data-ws-field="${fieldKey}"]`).forEach(el =&gt; {
+                if (el.value !== value) {
+                    el.value = value;
+                }
+            });
+            updateWorksheetProgress();
+            scheduleSheetSync();
+        }
+
+        function updateWorksheetProgress() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+
+            let filledCount = 0;
+            WS_REQUIRED_FIELDS.forEach(key =&gt; {
+                if (saved[key] &amp;&amp; String(saved[key]).trim().length &gt; 0) {
+                    filledCount++;
+                }
+            });
+
+            const total = WS_REQUIRED_FIELDS.length;
+            const pct = Math.round((filledCount / total) * 100);
+
+            const headerCount = document.getElementById('headerProgressCount');
+            if (headerCount) headerCount.textContent = `${filledCount}/${total}`;
+
+            const bar = document.getElementById('worksheetProgressBar');
+            if (bar) bar.style.width = `${pct}%`;
+
+            const txt = document.getElementById('worksheetProgressText');
+            if (txt) txt.textContent = `${filledCount} / ${total} 문항 완료 (${pct}%)`;
+        }
+
+        function bindWorksheetListeners() {
+            document.querySelectorAll('[data-ws-field]').forEach(el =&gt; {
+                el.addEventListener('input', (e) =&gt; {
+                    const key = e.target.getAttribute('data-ws-field');
+                    syncWorksheetField(key, e.target.value);
+                });
+            });
+        }
+
+        function copyWorksheetSummary() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+
+            const summary = [
+                `[이차함수와 직선의 위치 관계 - 디지털 탐구 학습지]`,
+                `학번/이름: ${saved.ws_student_id || '(미입력)'} ${saved.ws_student_name || '(미입력)'}`,
+                `----------------------------------------`,
+                `0. [전시학습 점검]`,
+                `- 개념1 (교점의 x좌표): ${saved.ws_prior_1 || '(미작성)'}`,
+                `- 개념2 (판별식 D): ${saved.ws_prior_2 || '(미작성)'}`,
+                `- 개념3 (D&lt;0일 때 근): ${saved.ws_prior_3 || '(미작성)'}`,
+                ``,
+                `1. [탐구①] k=-4일 때 x축과 교점 및 방정식의 근:`,
+                `${saved.ws_q1 || '(미작성)'}`,
+                ``,
+                `2. [탐구②] 레이캐스팅 미션 결과:`,
+                `- 미션1 (m=2 접선 y절편 n): ${saved.ws_m1_n || '(미입력)'}`,
+                `- 미션2 (m=-1 회피 n 범위): n &gt; ${saved.ws_m2_n || '(미입력)'}`,
+                `- 미션3 (일반화 식): n = ${saved.ws_m3_formula || '(미입력)'}`,
+                `- 유도 과정: ${saved.ws_q2_process || '(미작성)'}`,
+                ``,
+                `3. [심화] D=33 &gt; 0 임에도 실제 명중이 1회인 이유:`,
+                `${saved.ws_q4 || '(미작성)'}`,
+                ``,
+                `4. [성찰] 나만의 핵심 질문:`,
+                `${saved.ws_q5 || '(미작성)'}`
+            ].join('\n');
+
+            // Safe clipboard copy for iframe environments
+            const textArea = document.createElement("textarea");
+            textArea.value = summary;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋', '학습지 전체 답안이 클립보드에 복사되었습니다!');
+            } catch (err) {
+                showToast('⚠️', '복사에 실패했습니다. 인쇄/PDF 저장을 이용해 주세요.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function resetWorksheetData() {
+            localStorage.removeItem(WS_STORAGE_KEY);
+            document.querySelectorAll('[data-ws-field]').forEach(el =&gt; {
+                el.value = '';
+            });
+            updateWorksheetProgress();
+            showToast('🗑️', '학습지 작성 내용이 초기화되었습니다.');
+        }
+
+        // ==========================================
+        // 3. LESSON STEPPER CONTROLLER (6 STEPS)
+        // ==========================================
+        function goToStep(stepNum, isRemoteSync = false) {
+            state.step = stepNum;
+
+            document.querySelectorAll('.step-btn').forEach(btn =&gt; {
+                const s = parseInt(btn.dataset.step);
+                if (s === stepNum) {
+                    if (s === 6) {
+                        btn.className = 'step-btn active px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/20';
+                    } else {
+                        btn.className = 'step-btn active px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-sky-600 text-white shadow-md shadow-sky-600/20';
+                    }
+                } else {
+                    if (s === 6) {
+                        btn.className = 'step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200';
+                    } else {
+                        btn.className = 'step-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200';
+                    }
+                }
+            });
+
+            const sec1 = document.getElementById('section-step-1');
+            const simWs = document.getElementById('simulation-workspace');
+            const sec5 = document.getElementById('section-step-5');
+            const sec6 = document.getElementById('section-step-6');
+
+            sec1.classList.add('hidden');
+            simWs.classList.add('hidden');
+            sec5.classList.add('hidden');
+            sec6.classList.add('hidden');
+
+            if (stepNum === 1) {
+                sec1.classList.remove('hidden');
+            } else if (stepNum === 5) {
+                sec5.classList.remove('hidden');
+            } else if (stepNum === 6) {
+                sec6.classList.remove('hidden');
+                updateWorksheetProgress();
+            } else {
+                simWs.classList.remove('hidden');
+                configureSimulationMode(stepNum);
+                resizeCanvas();
+            }
+            if (!isRemoteSync) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (state.role === 'teacher') pushTeacherControlState();
+            }
+        }
+
+        document.querySelectorAll('.step-btn').forEach(btn =&gt; {
+            btn.addEventListener('click', () =&gt; {
+                goToStep(parseInt(btn.dataset.step));
+            });
+        });
+
+        function prevSimStep() {
+            if (state.step &gt; 1) goToStep(state.step - 1);
+        }
+
+        function nextSimStep() {
+            if (state.step &lt; 6) goToStep(state.step + 1);
+        }
+
+        function configureSimulationMode(stepNum) {
+            const ctrlStep2 = document.getElementById('controls-step-2');
+            const leftCtrlWrap = document.getElementById('leftControlWrapper');
+            const missionsPanel = document.getElementById('missions-panel');
+            const deepeningPanel = document.getElementById('deepening-panel');
+            const fireBtnContainer = document.getElementById('fireBtnContainer');
+            const hudLaserRow = document.getElementById('hudLaserRow');
+            const nControlBox = document.getElementById('nControlBox');
+            const viewportBadge = document.getElementById('viewportModeBadge');
+            const laserTitle = document.getElementById('laserControlTitle');
+
+            ctrlStep2.classList.add('hidden');
+            leftCtrlWrap.classList.add('hidden');
+            missionsPanel.classList.add('hidden');
+            deepeningPanel.classList.add('hidden');
+
+            if (stepNum === 2) {
+                ctrlStep2.classList.remove('hidden');
+                fireBtnContainer.classList.add('hidden');
+                hudLaserRow.classList.add('hidden');
+                viewportBadge.textContent = '탐구① 지면(x축)과 방어막의 위치 관계';
+            } else if (stepNum === 3) {
+                leftCtrlWrap.classList.remove('hidden');
+                missionsPanel.classList.remove('hidden');
+                fireBtnContainer.classList.remove('hidden');
+                hudLaserRow.classList.remove('hidden');
+                nControlBox.classList.remove('hidden');
+                viewportBadge.textContent = '탐구② 레이캐스팅 시뮬레이터 (y = -x² + 9)';
+                laserTitle.textContent = '🎛️ 스나이퍼 포탑 조준 제어 (모든 계수는 정수)';
+                state.k = 9;
+                document.getElementById('kSlider').value = 9;
+            } else if (stepNum === 4) {
+                leftCtrlWrap.classList.remove('hidden');
+                deepeningPanel.classList.remove('hidden');
+                fireBtnContainer.classList.remove('hidden');
+                hudLaserRow.classList.remove('hidden');
+                nControlBox.classList.add('hidden');
+                viewportBadge.textContent = '심화 탐구: 지면 위쪽(y ≥ 0) 유효 영역 판정';
+                laserTitle.textContent = '🎛️ 심화 레이저 기울기 m 회전 (y = mx + 3 고정)';
+                state.k = 9;
+                state.n = 3;
+                document.getElementById('kSlider').value = 9;
+                document.getElementById('nSlider').value = 3;
+            }
+            updateSimulation();
+        }
+
+        const kSlider = document.getElementById('kSlider');
+        const mSlider = document.getElementById('mSlider');
+        const nSlider = document.getElementById('nSlider');
+
+        kSlider.addEventListener('input', (e) =&gt; {
+            state.k = parseInt(e.target.value);
+            updateSimulation();
+            if (state.role === 'teacher') pushTeacherControlState();
+        });
+        mSlider.addEventListener('input', (e) =&gt; {
+            state.m = parseInt(e.target.value);
+            updateSimulation();
+            if (state.role === 'teacher') pushTeacherControlState();
+        });
+        nSlider.addEventListener('input', (e) =&gt; {
+            state.n = parseInt(e.target.value);
+            updateSimulation();
+            if (state.role === 'teacher') pushTeacherControlState();
+        });
+
+        function setShieldK(kVal) {
+            state.k = kVal;
+            kSlider.value = kVal;
+            updateSimulation();
+            if (state.role === 'teacher') pushTeacherControlState();
+        }
+
+        function setPreset(mVal, nVal) {
+            state.m = mVal;
+            state.n = nVal;
+            mSlider.value = mVal;
+            nSlider.value = nVal;
+            updateSimulation();
+            triggerLaserFire();
+            if (state.role === 'teacher') pushTeacherControlState();
+        }
+
+        function computeMath() {
+            const k = state.k;
+            const m = state.m;
+            const n = state.step === 4 ? 3 : state.n;
+
+            if (state.step === 2) {
+                const D = 4 * k;
+                let roots = [];
+                if (D &gt; 0) roots = [-Math.sqrt(k), Math.sqrt(k)];
+                else if (D === 0) roots = [0];
+                return { mode: 'X_AXIS', k, m, n, a: 1, b: 0, c: -k, D, roots };
+            } else {
+                const a = 1;
+                const b = m;
+                const c = n - k;
+                const D = b * b - 4 * a * c;
+                let roots = [];
+                if (D &gt; 0) {
+                    const sqrtD = Math.sqrt(D);
+                    roots = [(-b - sqrtD) / 2, (-b + sqrtD) / 2];
+                } else if (D === 0) {
+                    roots = [-b / 2];
+                }
+                return { mode: 'LASER', k, m, n, a, b, c, D, roots };
+            }
+        }
+
+        function formatSigned(val) {
+            if (val === 0) return '';
+            return val &gt; 0 ? ` + ${val}` : ` - ${Math.abs(val)}`;
+        }
+
+        function updateSimulation() {
+            const math = computeMath();
+
+            document.getElementById('kValDisplay').textContent = math.k;
+            document.getElementById('mValDisplay').textContent = math.m;
+            document.getElementById('nValDisplay').textContent = math.n;
+
+            const shieldEqStr = `y = -x²${formatSigned(math.k)}`;
+            document.getElementById('hudShieldEq').textContent = shieldEqStr;
+
+            let mPart = '';
+            if (math.m === 1) mPart = 'x';
+            else if (math.m === -1) mPart = '-x';
+            else if (math.m !== 0) mPart = `${math.m}x`;
+
+            const laserEqStr = math.m === 0 ? `y = ${math.n}` : `y = ${mPart}${formatSigned(math.n)}`;
+            document.getElementById('hudLaserEq').textContent = laserEqStr;
+
+            if (math.mode === 'X_AXIS') {
+                document.getElementById('pipelineEq1').innerHTML = `&lt;span class="text-purple-700"&gt;-x²${formatSigned(math.k)}&lt;/span&gt; = &lt;span class="text-sky-700"&gt;0&lt;/span&gt;`;
+                document.getElementById('pipelineEq2').textContent = `x²${formatSigned(-math.k)} = 0`;
+                document.getElementById('pipelineEq3').textContent = `D = (0)² - 4(1)(${-math.k})`;
+            } else {
+                document.getElementById('pipelineEq1').innerHTML = `&lt;span class="text-purple-700"&gt;-x²${formatSigned(math.k)}&lt;/span&gt; = &lt;span class="text-sky-700"&gt;${laserEqStr.replace('y = ', '')}&lt;/span&gt;`;
+                let bxPart = '';
+                if (math.b === 1) bxPart = ' + x';
+                else if (math.b === -1) bxPart = ' - x';
+                else if (math.b !== 0) bxPart = formatSigned(math.b) + 'x';
+                document.getElementById('pipelineEq2').textContent = `x²${bxPart}${formatSigned(math.c)} = 0`;
+                document.getElementById('pipelineEq3').textContent = `D = (${math.b})² - 4(1)(${math.c})`;
+            }
+
+            const dValEl = document.getElementById('dValDisplay');
+            dValEl.textContent = math.D;
+
+            const statusBadge = document.getElementById('statusBadge');
+            const statusText = document.getElementById('statusText');
+            const statusSubText = document.getElementById('statusSubText');
+            const statusIconBox = document.getElementById('statusIconBox');
+            const rootsList = document.getElementById('rootsListDisplay');
+
+            if (math.D &gt; 0) {
+                dValEl.className = 'text-rose-600';
+                statusBadge.className = 'hud-panel p-5 rounded-2xl border border-rose-200 bg-rose-50/70 transition-all duration-300 flex items-center justify-between';
+                statusText.className = 'text-2xl md:text-3xl font-extrabold tracking-tight mt-0.5 text-rose-600';
+                statusIconBox.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-extrabold border border-rose-200 bg-white text-rose-600 shadow-sm';
+
+                if (math.mode === 'X_AXIS') {
+                    statusText.textContent = '지면과 2점 교차 (D &gt; 0)';
+                    statusSubText.textContent = '서로 다른 두 실근 → 방어막이 지면 위로 솟아오름';
+                    statusIconBox.textContent = '🌉';
+                } else {
+                    statusText.textContent = '관통 (HIT · D &gt; 0)';
+                    statusSubText.textContent = '서로 다른 두 실근 → 방어막 2회 관통 판정';
+                    statusIconBox.textContent = '💥';
+                }
+                statusSubText.className = 'text-xs mt-1 font-semibold text-rose-700';
+
+                const r1 = Number.isInteger(math.roots[0]) ? math.roots[0] : math.roots[0].toFixed(2);
+                const r2 = Number.isInteger(math.roots[1]) ? math.roots[1] : math.roots[1].toFixed(2);
+                rootsList.textContent = `x = ${r1}, ${r2}`;
+                rootsList.className = 'math-font font-bold text-rose-600';
+            } else if (math.D === 0) {
+                dValEl.className = 'text-amber-600';
+                statusBadge.className = 'hud-panel p-5 rounded-2xl border border-amber-200 bg-amber-50/70 transition-all duration-300 flex items-center justify-between';
+                statusText.className = 'text-2xl md:text-3xl font-extrabold tracking-tight mt-0.5 text-amber-600';
+                statusIconBox.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-extrabold border border-amber-200 bg-white text-amber-600 shadow-sm';
+
+                if (math.mode === 'X_AXIS') {
+                    statusText.textContent = '지면에 접함 (D = 0)';
+                    statusSubText.textContent = '중근 x = 0 → 방어막 꼭짓점이 지면에 닿음';
+                } else {
+                    statusText.textContent = '외벽 스침 (GRAZE · D = 0)';
+                    statusSubText.textContent = '중근(1개 실근) → 방어막에 접선으로 스침!';
+                }
+                statusSubText.className = 'text-xs mt-1 font-semibold text-amber-700';
+                statusIconBox.textContent = '⚡';
+
+                const r0 = Number.isInteger(math.roots[0]) ? math.roots[0] : math.roots[0].toFixed(2);
+                rootsList.textContent = `x = ${r0} (중근)`;
+                rootsList.className = 'math-font font-bold text-amber-600';
+            } else {
+                dValEl.className = 'text-slate-600';
+                statusBadge.className = 'hud-panel p-5 rounded-2xl border border-slate-200 bg-slate-100/80 transition-all duration-300 flex items-center justify-between';
+                statusText.className = 'text-2xl md:text-3xl font-extrabold tracking-tight mt-0.5 text-slate-700';
+                statusIconBox.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-extrabold border border-slate-200 bg-white text-slate-600 shadow-sm';
+
+                if (math.mode === 'X_AXIS') {
+                    statusText.textContent = '만나지 않음 (D &lt; 0)';
+                    statusSubText.textContent = '서로 다른 두 허근 → 지면(x축)과 교점 0개';
+                } else {
+                    statusText.textContent = '빗나감 (MISS · D &lt; 0)';
+                    statusSubText.textContent = '서로 다른 두 허근 → 실수 좌표평면 교점 없음';
+                }
+                statusSubText.className = 'text-xs mt-1 font-semibold text-slate-600';
+                statusIconBox.textContent = '🛡️';
+
+                rootsList.textContent = '실근 없음 (서로 다른 두 허근)';
+                rootsList.className = 'math-font font-bold text-slate-500';
+            }
+
+            if (math.D &gt;= 0 &amp;&amp; math.m % 2 === 0 &amp;&amp; math.D === 0 &amp;&amp; state.step === 3) {
+                completeMission(3);
+            }
+        }
+
+        // ==========================================
+        // 5. LASER FIRING &amp; MISSION VERIFICATION
+        // ==========================================
+        document.getElementById('fireLaserBtn').addEventListener('click', triggerLaserFire);
+
+        function triggerLaserFire() {
+            const math = computeMath();
+            if (math.mode !== 'LASER') return;
+
+            let hitType = 'MISS';
+            if (math.D &gt; 0) hitType = 'HIT';
+            else if (math.D === 0) hitType = 'GRAZE';
+
+            state.laserAnimation = {
+                active: true,
+                progress: 0,
+                hitType: hitType,
+                sparks: []
+            };
+
+            playSoundEffect(hitType);
+
+            if (hitType === 'HIT') {
+                const wrapper = document.getElementById('canvasWrapper');
+                wrapper.classList.remove('animate-shake');
+                void wrapper.offsetWidth;
+                wrapper.classList.add('animate-shake');
+            }
+
+            if (state.step === 3) {
+                if (state.m === 2 &amp;&amp; math.D === 0) {
+                    completeMission(1);
+                }
+                if (state.m === -1 &amp;&amp; math.D &lt; 0) {
+                    completeMission(2);
+                }
+            }
+        }
+
+        function completeMission(num) {
+            if (state.missionsCompleted[num]) return;
+            state.missionsCompleted[num] = true;
+
+            const card = document.getElementById(`mission-${num}`);
+            if (card) {
+                card.classList.remove('bg-slate-50', 'border-slate-200');
+                card.classList.add('bg-emerald-50/90', 'border-emerald-300');
+                const badge = card.querySelector('.mission-status');
+                if (badge) {
+                    badge.textContent = '✔ 완료';
+                    badge.className = 'mission-status px-2 py-0.5 rounded bg-emerald-600 text-white math-font shrink-0 font-bold';
+                }
+            }
+
+            const count = Object.values(state.missionsCompleted).filter(Boolean).length;
+            document.getElementById('missionProgressBadge').textContent = `${count} / 3 완료`;
+
+            playSoundEffect('MISSION');
+            showToast('🎯', `[미션 ${num}] 달성 성공! 대수적 판별식 조건을 완벽히 검증했습니다.`);
+        }
+
+        function showToast(icon, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() =&gt; {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3400);
+        }
+
+        function addStudentQuestion() {
+            const input = document.getElementById('studentQuestionInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            syncWorksheetField('ws_q5', text);
+
+            const list = document.getElementById('questionArchiveList');
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 shadow-sm';
+            div.innerHTML = `&lt;span class="text-emerald-700 font-bold"&gt;[학생 질문]&lt;/span&gt; ${text.replace(/&lt;/g, '&amp;lt;')}`;
+            list.prepend(div);
+            showToast('💡', '질문 보드 및 디지털 학습지에 등록되었습니다!');
+        }
+
+        // ==========================================
+        // 6. HIGH-DPI LIGHT-MODE TACTICAL CANVAS RENDERER
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function renderLoop() {
+            const container = document.getElementById('canvasContainer');
+            if (container &amp;&amp; container.offsetParent !== null) {
+                drawScene(container.clientWidth, container.clientHeight);
+            }
+            requestAnimationFrame(renderLoop);
+        }
+
+        function drawScene(w, h) {
+            ctx.clearRect(0, 0, w, h);
+
+            const math = computeMath();
+
+            const xMin = -8, xMax = 8;
+            const yMin = -5, yMax = 15;
+            const scaleX = w / (xMax - xMin);
+            const scaleY = h / (yMax - yMin);
+
+            const toPxX = (x) =&gt; (x - xMin) * scaleX;
+            const toPxY = (y) =&gt; h - (y - yMin) * scaleY;
+
+            // 1. Clean Light Grid
+            ctx.lineWidth = 1;
+            for (let x = Math.ceil(xMin); x &lt;= xMax; x++) {
+                const px = toPxX(x);
+                ctx.strokeStyle = x === 0 ? '#64748b' : '#e2e8f0';
+                ctx.lineWidth = x === 0 ? 1.8 : 1;
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, h);
+                ctx.stroke();
+
+                if (x !== 0 &amp;&amp; x % 2 === 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(x, px - 6, toPxY(0) + 14);
+                }
+            }
+
+            for (let y = Math.ceil(yMin); y &lt;= yMax; y++) {
+                const py = toPxY(y);
+                ctx.strokeStyle = y === 0 ? '#0284c7' : '#e2e8f0';
+                ctx.lineWidth = y === 0 ? 2.2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(w, py);
+                ctx.stroke();
+
+                if (y !== 0 &amp;&amp; y % 3 === 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(y, toPxX(0) + 6, py + 3);
+                }
+            }
+
+            // Ground Label (y = 0)
+            ctx.fillStyle = '#0369a1';
+            ctx.font = 'bold 11px "Inter", sans-serif';
+            ctx.fillText('지면 (x축, y = 0)', w - 108, toPxY(0) - 7);
+
+            // 2. Underground Shading in Step 4
+            if (state.step === 4) {
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.08)';
+                ctx.fillRect(0, toPxY(0), w, h - toPxY(0));
+                ctx.fillStyle = '#be123c';
+                ctx.font = 'bold 11px "Inter", sans-serif';
+                ctx.fillText('⚠️ 지하 영역 (y &lt; 0 : 방어막 미존재 구간)', 14, toPxY(0) + 18);
+            }
+
+            // 3. Draw Quadratic Shield Dome: y = -x^2 + k
+            ctx.save();
+            ctx.beginPath();
+            for (let px = 0; px &lt;= w; px += 2) {
+                const x = xMin + (px / scaleX);
+                const y = -x * x + math.k;
+                const py = toPxY(y);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = 'rgba(124, 58, 237, 0.25)';
+            ctx.shadowBlur = 8;
+            ctx.stroke();
+
+            if (math.k &gt; 0) {
+                const rootX = Math.sqrt(math.k);
+                ctx.beginPath();
+                for (let x = -rootX; x &lt;= rootX; x += 0.05) {
+                    const px = toPxX(x);
+                    const py = toPxY(-x * x + math.k);
+                    if (x === -rootX) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.lineTo(toPxX(rootX), toPxY(0));
+                ctx.lineTo(toPxX(-rootX), toPxY(0));
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(0, toPxY(math.k), 0, toPxY(0));
+                grad.addColorStop(0, 'rgba(124, 58, 237, 0.18)');
+                grad.addColorStop(1, 'rgba(124, 58, 237, 0.02)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Draw Core Generator inside Dome
+            if (math.k &gt; 1) {
+                const cx = toPxX(0);
+                const cy = toPxY(1.2);
+                ctx.fillStyle = '#6d28d9';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText('CORE', cx - 13, cy + 16);
+            }
+
+            // 4. Draw Laser Ray Trajectory (Steps 3 &amp; 4)
+            if (math.mode === 'LASER') {
+                const xStart = xMin;
+                const yStart = math.m * xStart + math.n;
+                const xEnd = xMax;
+                const yEnd = math.m * xEnd + math.n;
+
+                ctx.save();
+                ctx.setLineDash([6, 6]);
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(toPxX(xStart), toPxY(yStart));
+                ctx.lineTo(toPxX(xEnd), toPxY(yEnd));
+                ctx.stroke();
+                ctx.restore();
+
+                const turretX = toPxX(xStart + 0.6);
+                const turretY = toPxY(math.m * (xStart + 0.6) + math.n);
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(turretX, turretY, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (state.laserAnimation.active) {
+                    state.laserAnimation.progress += 0.065;
+                    const p = Math.min(state.laserAnimation.progress, 1);
+
+                    let beamColor = '#0284c7';
+                    if (state.laserAnimation.hitType === 'HIT') beamColor = '#e11d48';
+                    else if (state.laserAnimation.hitType === 'GRAZE') beamColor = '#d97706';
+
+                    const curX = xStart + (xEnd - xStart) * p;
+                    const curY = math.m * curX + math.n;
+
+                    ctx.save();
+                    ctx.strokeStyle = beamColor;
+                    ctx.lineWidth = 4.5;
+                    ctx.shadowColor = beamColor;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.moveTo(toPxX(xStart), toPxY(yStart));
+                    ctx.lineTo(toPxX(curX), toPxY(curY));
+                    ctx.stroke();
+                    ctx.restore();
+
+                    if (state.laserAnimation.progress &gt;= 1.5) {
+                        state.laserAnimation.active = false;
+                    }
+                }
+            }
+
+            // 5. Highlight Intersection Points (Real Roots)
+            if (math.D &gt;= 0) {
+                math.roots.forEach((rx, idx) =&gt; {
+                    const ry = math.mode === 'X_AXIS' ? 0 : (math.m * rx + math.n);
+                    const px = toPxX(rx);
+                    const py = toPxY(ry);
+
+                    const isUnderground = (state.step === 4 &amp;&amp; ry &lt; 0);
+                    const pointColor = isUnderground ? '#64748b' : (math.D === 0 ? '#d97706' : '#e11d48');
+
+                    ctx.save();
+                    ctx.fillStyle = pointColor;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    const rxLabel = Number.isInteger(rx) ? rx : rx.toFixed(1);
+                    const ryLabel = Number.isInteger(ry) ? ry : ry.toFixed(1);
+                    const tag = isUnderground ? `허수범위/지하 (${rxLabel}, ${ryLabel})` : `(${rxLabel}, ${ryLabel})`;
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                    ctx.fillText(tag, px + 10, py - 8 + (idx * 14));
+                    ctx.restore();
+                });
+            }
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () =&gt; {
+            bindWorksheetListeners();
+            loadWorksheetData();
+            loadSessionConfig();
+            updateScriptUrlBadge();
+            updateSimulation();
+            resizeCanvas();
+            renderLoop();
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</div></details>
+</div></div>
 </div></section>
 <section class="page" id="pgh" data-label="Claude · 학습지 hwpx"><div class="inner"><h2><span class="no">+</span>Claude에게 학습지(hwpx) 요청하기</h2>
 <p class="sub">수업 내용을 알려 주면 Claude가 한글(hwpx) 학습지 파일로 만들어 줍니다. 만든 파일은 한글에서 바로 열어 고칠 수 있습니다.</p>
@@ -2569,6 +5009,20 @@ b.addEventListener('click',function(){
   function ok(){b.textContent='복사됨';b.classList.add('done');setTimeout(function(){b.textContent='코드 한 번에 복사';b.classList.remove('done')},1800)}
   function fb(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(t);if(r){ok()}else{document.getElementById('srcBox').open=true;var rg=document.createRange();rg.selectNodeContents(el);var sl=window.getSelection();sl.removeAllRanges();sl.addRange(rg);b.textContent='선택됨 · Ctrl+C';setTimeout(function(){b.textContent='코드 한 번에 복사'},2200)}}
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fb)}else{fb()}}catch(e){fb()}
+});
+})();
+</script>
+<script>
+(function(){
+document.querySelectorAll('button.copyfile').forEach(function(b){
+  var label=b.textContent;
+  b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.src);if(!el)return;
+    var text=el.textContent;
+    function ok(){b.textContent='복사됨';b.classList.add('done');setTimeout(function(){b.textContent=label;b.classList.remove('done')},1800)}
+    function fb(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(t);if(r){ok()}else{el.parentNode.open=true}}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fb)}else{fb()}}catch(e){fb()}
+  });
 });
 })();
 </script>
