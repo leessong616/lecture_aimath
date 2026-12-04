@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4차시 보너스 · 이미지 수학 문제를 한글 파일로 받고 유사 문제 만들기</title>
+<title>4차시 보너스 · 수학 선생님을 위한 꿀팁 모음</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -196,12 +196,12 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <div id="top"><b>4차시 보너스</b><span id="top-label"></span><span style="margin-left:auto" id="cnt"></span><div id="bar"></div></div>
 <div id="stage">
 <section class="page pcover bonus" id="pg0" data-label="표지"><div class="inner"><div class="cover"><p class="eyebrow">교과별 AI 디지털 수업 실천과정 · 4차시 보너스</p>
-<h1>Claude로 하는 수학 문제 만들기</h1>
-<p class="lead"><span class="ln">본 연수 시간 밖에서 더 해 볼 수 있는 활용 사례입니다.</span>
-<span class="ln">첫 번째는 <b>이미지로 된 수학 문제</b>를 한글 파일로 받고, <b>유사 문제</b>까지 뽑는 방법입니다.</span>
-<span class="ln">이어서 수학 교사에게 도움이 되는 사이트를 소개합니다.</span></p>
+<h1>수학 선생님을 위한 꿀팁 모음</h1>
+<p class="lead"><span class="ln">본 연수 시간 밖에서 더 해 볼 수 있는 활용 사례와 유용한 도구를 모았습니다.</span>
+<span class="ln">먼저 <b>Claude로 이미지 문제를 한글 파일로 받고 유사 문제까지</b> 뽑는 방법(1~3)을 봅니다.</span>
+<span class="ln">이어서 <b>수식 입력 프로그램</b>(4)과 수학 교사에게 도움이 되는 사이트, 참고 자료를 소개합니다.</span></p>
 <p class="hint">오른쪽 화살표 키, 아래 버튼, 화면 좌우 밀기로 넘길 수 있습니다.</p></div><div class="pc-big">+</div></div></section>
-<section class="page" id="pg1" data-label="보너스 ① 흐름"><div class="inner"><h2><span class="no">1</span>이미지 문제를 한글 파일로, 그리고 유사 문제까지</h2>
+<section class="page" id="pg1" data-label="① 문제 만들기 흐름"><div class="inner"><h2><span class="no">1</span>이미지 문제를 한글 파일로, 그리고 유사 문제까지</h2>
 <p class="sub">문제집이나 기출 문제를 사진·캡처로만 가지고 있을 때 쓰는 방법입니다.</p>
 <div class="flow4" style="grid-template-columns:repeat(3,1fr)">
 <div class="b h"><b class="k">① 올리기</b><small>이미지</small>문제를 캡처하거나 촬영한 이미지를 Claude에 올립니다.</div>
@@ -210,7 +210,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 </div>
 <div class="note">받은 파일은 한글에서 바로 열어 고칠 수 있습니다. 수식을 더블클릭하면 수식 편집기가 열립니다.</div>
 </div></section>
-<section class="page" id="pg2" data-label="요청 예시"><div class="inner"><h2><span class="no">2</span>Claude에게 이렇게 요청합니다</h2>
+<section class="page" id="pg2" data-label="① 요청 예시"><div class="inner"><h2><span class="no">2</span>Claude에게 이렇게 요청합니다</h2>
 <p class="sub">문제 이미지를 올린 뒤, 두 번에 나누어 요청합니다. 아래 문장은 예시이므로 상황에 맞게 고쳐 씁니다.</p>
 <div class="prompt">
 <div class="ph"><span class="n">1</span><b>이미지 문제를 hwpx 파일로</b><button class="copy" data-t="q1">복사</button></div>
@@ -229,7 +229,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <p style="margin:4px 0 10px"><a class="btn" href="https://claude.ai/share/37418da5-1f9d-48b7-92e3-9be283cc8466" target="_blank" rel="noopener">실제 Claude 대화 열어 보기 ↗</a></p>
 <p class="cap">위 대화에서 실제로 진행한 과정을 볼 수 있습니다.</p>
 </div></section>
-<section class="page" id="pg3" data-label="받은 파일"><div class="inner"><h2><span class="no">3</span>받은 파일 확인하고 내려받기</h2>
+<section class="page" id="pg3" data-label="① 받은 파일"><div class="inner"><h2><span class="no">3</span>받은 파일 확인하고 내려받기</h2>
 <p class="sub">위 대화에서 Claude가 만든 한글 파일입니다. 내려받아 한글에서 열어 보세요.</p>
 <div class="dl"><p>Claude가 만든 파일 (한글 hwpx)</p>
 <a href="files/problem-original.hwpx" download="이미지 문제를 한글로 옮긴 파일 (원문제).hwpx"><b>⬇</b>원문제 · 이미지에서 옮긴 문제, 정답, 풀이<span>hwpx · 8KB</span></a>
@@ -240,7 +240,40 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 </div>
 <div class="warn"><b>교사가 꼭 확인할 것</b><br>정답과 풀이를 그대로 믿지 말고 직접 한 번 풀어 봅니다. 세 번째 유사 문제처럼 <b>다른 방법으로 검산</b>해 달라고 하면 틀릴 가능성이 줄어듭니다.<br>수식이 원문제와 같은지, 조건이 빠지지 않았는지도 한글에서 열어 확인합니다.</div>
 </div></section>
-<section class="page" id="pg4" data-label="보너스 ② 수학 용어 지도"><div class="inner"><h2><span class="no">4</span>MATH WORD MAP · 고등학교 수학 용어 지도</h2>
+<section class="page" id="pgs1" data-label="수식싹싹 · 소개"><div class="inner"><h2><span class="no">4</span>수식싹싹 · 캡처하면 한글 수식으로 <span class="tag o">v1.0.0</span></h2>
+<p class="sub">수식을 캡처해 붙여넣으면 아래아한글 또는 LaTeX 형식으로 자동 입력됩니다. (제작: 경기이음온학교 임현우)</p>
+<p style="margin:0 0 6px"><a class="btn" href="https://drive.google.com/drive/folders/1bzcQjgMNreojuFay9JFsDGFNFkw_Hj3r?usp=sharing" target="_blank" rel="noopener">프로그램 다운로드 (Google Drive) ↗</a> <a class="btn" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">API 키 만들기 ↗</a></p>
+<div class="grid2">
+<div class="card"><p><span class="tag o">준비하기</span></p><ol class="steps">
+<li>위 버튼에서 프로그램을 내려받습니다.</li>
+<li>Google AI Studio의 <b>API 키 만들기</b>로 키를 만듭니다.</li>
+<li>결제 카드(또는 계좌) 설정까지 마칩니다.</li>
+<li><b>[설정]-[API 키]</b>에 붙여넣고 저장 후 재시작합니다.</li>
+</ol></div>
+<div class="card"><p><span class="tag o">알아 둘 것</span></p><ol class="steps">
+<li>윈도우, Gemini 2.0 Flash API 기준입니다.</li>
+<li>API 요금이 조금 청구됩니다. 제작자는 500문제에 40원 정도였다고 합니다.</li>
+<li><b>Power Mode</b> 켜면 텍스트까지 모두, 끄면 수식만 인식합니다.</li>
+</ol></div>
+</div>
+<div class="warn"><b>설치 전에.</b> 개인이 만든 프로그램입니다. 내 API 키는 남에게 보여 주지 않고, 학생 이름이 들어간 자료는 캡처하지 않습니다.</div>
+</div></section>
+<section class="page" id="pgs2" data-label="수식싹싹 · 단축키"><div class="inner"><h2><span class="no">4</span>수식싹싹 · 단축키와 자주 묻는 질문</h2>
+<table>
+<tr><th style="width:18%">단축키</th><th>기능</th></tr>
+<tr><td><b>Alt+1</b></td><td>수식 캡처</td></tr>
+<tr><td><b>Alt+2</b></td><td>아래아 한글 수식 입력</td></tr>
+<tr><td><b>Alt+3</b></td><td>LaTeX 형식 붙여넣기</td></tr>
+<tr><td><b>Alt+4</b></td><td>대화형 부분 수정 (예: y=2x+1에 "2x를 4x로 바꿔줘" → y=4x+1)</td></tr>
+<tr><td><b>Alt+5</b></td><td>손글씨 입력 (캡처 대신 직접 손으로 씁니다.)</td></tr>
+</table>
+<div class="grid3">
+<div class="card"><p><span class="tag w">연결이 안 될 때</span></p><p style="margin:0">API 키를 넣었는데도 quota 관련 오류가 나면 <b>결제 설정</b>까지 했는지 확인합니다.</p></div>
+<div class="card"><p><span class="tag w">수식만 안 써질 때</span></p><p style="margin:0">글만 들어가고 수식이 비면 수식 입력기 커서가 비활성인 것입니다. <b>Ctrl+N+M</b> 후 수식 칸을 한 번 클릭하고 끕니다.</p></div>
+<div class="card"><p><span class="tag w">엉뚱하게 인식될 때</span></p><p style="margin:0">설정의 <b>[오류 리포트]</b>나 제작자 블로그 댓글로 알려 주세요.</p></div>
+</div>
+</div></section>
+<section class="page" id="pg4" data-label="수학 용어 지도"><div class="inner"><h2><span class="no">5</span>MATH WORD MAP · 고등학교 수학 용어 지도</h2>
 <p class="sub">수학 용어 214개를 3차원 지도 위에서 살펴보는 웹앱입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">무엇인가</span></p><p style="margin:0">고등학교 수학 용어를 비슷한 것끼리 가깝게 놓은 3D 지식 맵입니다. 용어 사이의 관계를 눈으로 보면서 찾아갑니다.</p></div>
@@ -254,7 +287,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <div class="note"><b>수업에서는</b> 개념 사이의 관계를 설명하거나, 학생이 용어를 찾아 보는 보조 자료로 쓸 수 있습니다. 용어를 가리키는 주소(<code>#term=…</code>)를 그대로 공유하면 그 용어가 바로 열립니다.</div>
 <p style="margin:4px 0 10px"><a class="btn" href="https://mathwordmap.vercel.app/#term=t158" target="_blank" rel="noopener">MATH WORD MAP 열기 ↗</a></p>
 </div></section>
-<section class="page" id="pg5" data-label="보너스 ③ 수행평가 아카이브"><div class="inner"><h2><span class="no">5</span>2026 수학 수행평가 아이디어 아카이브</h2>
+<section class="page" id="pg5" data-label="수행평가 아카이브"><div class="inner"><h2><span class="no">6</span>2026 수학 수행평가 아이디어 아카이브</h2>
 <p class="sub">다른 학교의 수학 수행평가를 찾아보고 비교하는 자료실입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">무엇인가</span></p><p style="margin:0">학교알리미에 공개된 2026학년도 평가계획을 바탕으로, 수행평가명·활동 내용·반영 비율·성취기준·채점기준을 원문 근거와 함께 보여 줍니다.</p></div>
@@ -268,7 +301,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <div class="warn"><b>읽을 때 주의</b><br>사이트에서도 밝히듯 <b>미검출은 미개설이 아닙니다.</b> 목록에 없다고 그 학교에 없는 것은 아니며, 베끼기보다 아이디어의 출발점으로 쓰고 최종 판단은 교사가 합니다.</div>
 <p style="margin:4px 0 10px"><a class="btn" href="https://suhaeng-math.vercel.app/" target="_blank" rel="noopener">수행평가 아카이브 열기 ↗</a></p>
 </div></section>
-<section class="page" id="pg7" data-label="보너스 ④ 수학탐구 아카이브"><div class="inner"><h2><span class="no">6</span>2022 개정 수학탐구 아카이브</h2>
+<section class="page" id="pg7" data-label="수학탐구 아카이브"><div class="inner"><h2><span class="no">7</span>2022 개정 수학탐구 아카이브</h2>
 <p class="sub">교과서 읽기자료에서 탐구 주제를 찾는 자료실입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">무엇인가</span></p><p style="margin:0">2022 개정 수학 교과서의 읽기자료에서 찾은 탐구 주제를 모았습니다. 교과서 속 한 대목을 탐구의 출발점으로 삼도록 돕습니다.</p></div>
@@ -282,7 +315,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <div class="note"><b>수업에서는</b> 탐구 보고서나 수행평가의 주제를 정할 때, 학생에게 출발점을 보여 주는 용도로 쓸 수 있습니다. <b>교과서 e북</b> 메뉴로 출판사별 교과서 페이지도 열립니다.</div>
 <p style="margin:4px 0 10px"><a class="btn" href="https://math-inquiry-archive.vercel.app/" target="_blank" rel="noopener">수학탐구 아카이브 열기 ↗</a></p>
 </div></section>
-<section class="page" id="pg8" data-label="보너스 ⑤ 인수분해 게임"><div class="inner"><h2><span class="no">7</span>수학몬 인수분해 배틀</h2>
+<section class="page" id="pg8" data-label="인수분해 게임"><div class="inner"><h2><span class="no">8</span>수학몬 인수분해 배틀</h2>
 <p class="sub">인수분해를 게임처럼 연습하는 배틀형 웹 게임입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">게임 방식</span></p><p style="margin:0">시작 수학몬(불·풀·물)을 고르고 야생의 수학몬과 배틀합니다. 화면에 나온 다항식(예: x² + 5x + 6)을 키패드로 인수분해해 입력하면 공격이 됩니다.</p></div>
@@ -296,7 +329,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 <div class="note"><b>수업에서는</b> 인수분해 단원의 마무리 연습이나 남는 시간 활동으로 쓸 수 있습니다. 결과 화면의 문제당 평균 시간을 학생끼리 비교하지 않도록 안내하면 좋습니다.</div>
 <p style="margin:4px 0 10px"><a class="btn" href="https://pookiemath.vercel.app/" target="_blank" rel="noopener">인수분해 배틀 열기 ↗</a></p>
 </div></section>
-<section class="page" id="pg6" data-label="보너스 ⑥ 파일 도구 모음"><div class="inner"><h2><span class="no">8</span>파일 변환·압축·PDF 도구 네 가지</h2>
+<section class="page" id="pg6" data-label="파일 도구 모음"><div class="inner"><h2><span class="no">9</span>파일 변환·압축·PDF 도구 네 가지</h2>
 <p class="sub">시험지 스캔본이나 자료 파일을 다룰 때 쓰기 좋은 가벼운 도구들입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">파일 변환</span> <b>Filee</b></p><p style="margin:0 0 8px">이미지, PDF, 오피스, 한글(HWP/HWPX) 등 255가지 형식을 바꿉니다. 컴퓨터에 설치해 쓰는 무료 프로그램이고, 파일을 올리지 않고 내 PC에서 변환합니다.</p><a class="btn" href="https://filee.sh/ko/" target="_blank" rel="noopener">열기 ↗</a></div>
@@ -306,7 +339,7 @@ body.locked #top,body.locked #stage,body.locked #bottom{visibility:hidden}
 </div>
 <div class="warn"><b>학생 정보가 있는 파일은 주의</b><br>학생 이름이 적힌 답안 스캔본이나 성적 자료는 올리기 전에 처리 방식을 확인합니다. 마지막 도구는 파일이 서버로 가는지 페이지만으로 확인되지 않았습니다.</div>
 </div></section>
-<section class="page" id="pg9" data-label="참고 자료"><div class="inner"><h2><span class="no">9</span>참고 자료: 평가 문항 자료집 두 권</h2>
+<section class="page" id="pg9" data-label="참고 자료"><div class="inner"><h2><span class="no">10</span>참고 자료: 평가 문항 자료집 두 권</h2>
 <p class="sub">서·논술형과 수행평가 문항을 설계할 때 예시로 볼 수 있는 자료집입니다.</p>
 <div class="grid2">
 <div class="card"><p><span class="tag o">경기 논술형 평가 Ⅱ</span></p><p style="margin:0">「학습 여정을 탐색하고 생각의 힘을 키우는 2025년 경기 논술형 평가 Ⅱ」입니다. 수학과 문항은 17쪽부터 있고, 고등학교 10개와 중학교 10개 문항 사례가 실려 있습니다.</p></div>
